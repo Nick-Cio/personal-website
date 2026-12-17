@@ -1,1 +1,20 @@
 /* hoist-crane: styles for this project section only (scope them under #hoist-crane). */
+
+/* "The crane": the inspiration drawing sits above the notes, lighting up first. */
+#hoist-crane .hw-side { display: flex; flex-direction: column; gap: 28px; }
+#hoist-crane .hw-side .hw-notes { margin: 0; }
+#hoist-crane .hw-inspo { margin: 0; width: min(100%, 220px); opacity: 0.25; transition: opacity 0.5s; }
+#hoist-crane .hw-inspo.is-on { opacity: 1; }
+#hoist-crane .hw-inspo img { display: block; width: 100%; height: auto; border: 1px solid var(--line); }
+#hoist-crane .hw-inspo figcaption { margin-top: 8px; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: rgb(var(--tint)); }
+
+/* "In action": a landscape clip and a portrait one at the same height. */
+#hoist-crane .hw-clips { --gw: calc((100vh - 300px) * (4 / 3 + 3 / 4) + 20px); }
+#hoist-crane .hw-clips__grid { grid-template-columns: 16fr 9fr; }
+#hoist-crane .hw-clips .viz:last-child .clip { aspect-ratio: 3 / 4; }
+
+@media (max-width: 760px) {
+  #hoist-crane .hw-clips { --gw: 100%; }
+  #hoist-crane .hw-side { flex-direction: row; align-items: flex-start; gap: 16px; }
+  #hoist-crane .hw-inspo { width: 34%; flex: none; }
+}

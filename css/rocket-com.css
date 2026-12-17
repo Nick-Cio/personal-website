@@ -1,1 +1,9 @@
-/* rocket-com: styles for this project section only (scope them under #rocket-com). */
+/* Rocket COM: the rig video beside a drawing of the rocket it emulates (js/rocket-com.js). */
+#rocket-com .com-sync {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px;
+  width: min(100%, var(--gw)); margin-left: auto; margin-right: auto;
+}
+#rocket-com .com-sync .clip { aspect-ratio: 3 / 4; }
+#rocket-com .com-sync__canvas {
+  display: block; width: 100%; aspect-ratio: 3 / 4; border: 1px solid var(--line); background: rgba(237, 237, 237, 0.015);
+}

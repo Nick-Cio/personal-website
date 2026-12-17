@@ -13,13 +13,13 @@
   <link rel="stylesheet" href="style.css?v=w13">
   <link rel="stylesheet" href="css/fmcts.css?v=3">
   <link rel="stylesheet" href="css/neural-ode.css?v=2">
-  <link rel="stylesheet" href="css/daedalus-diver.css?v=1">
+  <link rel="stylesheet" href="css/daedalus-diver.css?v=3">
   <link rel="stylesheet" href="css/graph-slam.css?v=1">
-  <link rel="stylesheet" href="css/hardware.css?v=3">
+  <link rel="stylesheet" href="css/hardware.css?v=6">
   <link rel="stylesheet" href="css/gimbal.css?v=1">
-  <link rel="stylesheet" href="css/rocket-com.css?v=1">
+  <link rel="stylesheet" href="css/rocket-com.css?v=3">
   <link rel="stylesheet" href="css/gset-drone.css?v=1">
-  <link rel="stylesheet" href="css/hoist-crane.css?v=1">
+  <link rel="stylesheet" href="css/hoist-crane.css?v=2">
   <script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
@@ -138,6 +138,62 @@
 
     <!-- Each project is one <section class="project">. data-track ("ml" or "hardware") puts it
          on a track; data-short labels its tick on the timeline; --tint colours it. -->
+    <!-- PROJECT SLOT: fmcts (source: ~/Desktop/Projects Centralized/FMCTS/).
+         Empty until built: change class="project-stub" to class="project", remove hidden. -->
+    <section class="project" id="fmcts" data-track="ml"
+             data-tags="Robotics AI Research"
+             data-short="fMCTS" data-when="2026"
+             style="--tint: 206, 112, 108">
+
+      <header class="project__head">
+        <div>
+          <p class="project__kicker">Autonomous Robotics &amp; Control Lab &middot; RSS 2027 (under review)</p>
+          <h2 class="project__title">fMCTS via Flow Matching</h2>
+          <p class="project__line">
+            Co-authored fMCTS, which distills MCTS into a learned flow so robots can plan in
+            real time without online tree search.
+          </p>
+        </div>
+        <p class="project__when">Fall 2026 &ndash; Present</p>
+      </header>
+
+      <!-- Scene 1: a real (tiny) MCTS picks L / F / R on a grid, drives a cell, searches again. -->
+      <div class="beat beat--scrub" data-scene="fm-tree" data-checkpoints='[[0, "Search"], [0.42, "Commit", "good"], [0.5, "Drive + re-search"], [0.95, "Goal", "good"]]'>
+        <div class="scrub__stick">
+          <p class="beat__label"><span>01</span>Planning by tree search</p>
+          <canvas class="scene" aria-label="A robot on a small grid can go left, forward or right. Monte Carlo tree search grows a tree of possible moves, commits to the most visited branch, drives one cell and searches again until it reaches the goal."></canvas>
+        </div>
+      </div>
+
+      <!-- Scene 2: plans take time; obstacles pop up closer until MCTS reacts too late. -->
+      <div class="beat beat--scrub" data-scene="fm-late" data-checkpoints='[[0, "Plenty of warning"], [0.55, "Reacts too late", "bad"]]'>
+        <div class="scrub__stick">
+          <p class="beat__label"><span>02</span>Planning while driving</p>
+          <canvas class="scene" aria-label="A car drives while MCTS replans back to back. Obstacles appear closer and closer; each plan only knows what it saw when it started, so eventually the car reacts too late and crashes."></canvas>
+        </div>
+      </div>
+
+      <!-- Scene 3: a network learns MCTS's next step as a flow, then chains it. -->
+      <div class="beat beat--scrub" data-scene="fm-flow" data-checkpoints='[[0, "Learn 1 step"], [0.22, "Flow"], [0.4, "Chain ×6"], [0.86, "No tree", "good"]]'>
+        <div class="scrub__stick">
+          <p class="beat__label"><span>03</span>Learn one step, chain it</p>
+          <canvas class="scene" aria-label="A small network learns where MCTS goes next. Its flow carries a cloud of noisy starting points onto those next states, then repeats from each endpoint, giving many multi-step paths at once without a tree."></canvas>
+        </div>
+      </div>
+
+      <!-- Scene 4: flow particles split into modes around a box; above the real X-Maxx doing it. -->
+      <div class="beat beat--scrub" data-scene="fm-modes" data-checkpoints='[[0, "Box ahead"], [0.35, "Best path", "good"], [0.8, "Back on line"]]'>
+        <div class="scrub__stick">
+          <p class="beat__label"><span>04</span>On the car</p>
+          <canvas class="scene fm-short" aria-label="The car's flow paths split into two groups around a box. The best group is ranked first and followed, and the car returns to its reference line."></canvas>
+          <figure class="fm-photo">
+            <img src="assets/fmcts/xmaxx-pass.jpg" alt="Long exposure of the X-Maxx robot car swerving around a wooden box in the lab." loading="lazy">
+            <figcaption>The real X-Maxx replanning around a box (from the paper).</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
     <section class="project" id="quadruped" data-track="ml"
              data-tags="Robotics AI Research"
              data-short="Quadruped RL" data-when="2026"
@@ -247,62 +303,6 @@
       </div>
     </section>
 
-    <!-- PROJECT SLOT: fmcts (source: ~/Desktop/Projects Centralized/FMCTS/).
-         Empty until built: change class="project-stub" to class="project", remove hidden. -->
-    <section class="project" id="fmcts" data-track="ml"
-             data-tags="Robotics AI Research"
-             data-short="fMCTS" data-when="2026"
-             style="--tint: 206, 112, 108">
-
-      <header class="project__head">
-        <div>
-          <p class="project__kicker">Autonomous Robotics &amp; Control Lab &middot; RSS 2027 (under review)</p>
-          <h2 class="project__title">fMCTS via Flow Matching</h2>
-          <p class="project__line">
-            Co-authored fMCTS, which distills MCTS into a learned flow so robots can plan in
-            real time without online tree search.
-          </p>
-        </div>
-        <p class="project__when">Fall 2026 &ndash; Present</p>
-      </header>
-
-      <!-- Scene 1: a real (tiny) MCTS picks L / F / R on a grid, drives a cell, searches again. -->
-      <div class="beat beat--scrub" data-scene="fm-tree" data-checkpoints='[[0, "Search"], [0.42, "Commit", "good"], [0.5, "Drive + re-search"], [0.95, "Goal", "good"]]'>
-        <div class="scrub__stick">
-          <p class="beat__label"><span>01</span>Planning by tree search</p>
-          <canvas class="scene" aria-label="A robot on a small grid can go left, forward or right. Monte Carlo tree search grows a tree of possible moves, commits to the most visited branch, drives one cell and searches again until it reaches the goal."></canvas>
-        </div>
-      </div>
-
-      <!-- Scene 2: plans take time; obstacles pop up closer until MCTS reacts too late. -->
-      <div class="beat beat--scrub" data-scene="fm-late" data-checkpoints='[[0, "Plenty of warning"], [0.55, "Reacts too late", "bad"]]'>
-        <div class="scrub__stick">
-          <p class="beat__label"><span>02</span>Planning while driving</p>
-          <canvas class="scene" aria-label="A car drives while MCTS replans back to back. Obstacles appear closer and closer; each plan only knows what it saw when it started, so eventually the car reacts too late and crashes."></canvas>
-        </div>
-      </div>
-
-      <!-- Scene 3: a network learns MCTS's next step as a flow, then chains it. -->
-      <div class="beat beat--scrub" data-scene="fm-flow" data-checkpoints='[[0, "Learn 1 step"], [0.22, "Flow"], [0.4, "Chain ×6"], [0.86, "No tree", "good"]]'>
-        <div class="scrub__stick">
-          <p class="beat__label"><span>03</span>Learn one step, chain it</p>
-          <canvas class="scene" aria-label="A small network learns where MCTS goes next. Its flow carries a cloud of noisy starting points onto those next states, then repeats from each endpoint, giving many multi-step paths at once without a tree."></canvas>
-        </div>
-      </div>
-
-      <!-- Scene 4: flow particles split into modes around a box; above the real X-Maxx doing it. -->
-      <div class="beat beat--scrub" data-scene="fm-modes" data-checkpoints='[[0, "Box ahead"], [0.35, "Best path", "good"], [0.8, "Back on line"]]'>
-        <div class="scrub__stick">
-          <p class="beat__label"><span>04</span>On the car</p>
-          <canvas class="scene fm-short" aria-label="The car's flow paths split into two groups around a box. The best group is ranked first and followed, and the car returns to its reference line."></canvas>
-          <figure class="fm-photo">
-            <img src="assets/fmcts/xmaxx-pass.jpg" alt="Long exposure of the X-Maxx robot car swerving around a wooden box in the lab." loading="lazy">
-            <figcaption>The real X-Maxx replanning around a box (from the paper).</figcaption>
-          </figure>
-        </div>
-      </div>
-    </section>
-
     <!-- PROJECT SLOT: neural-ode (source: ~/Desktop/Projects Centralized/SURF Neural ODE - UW Brunton/).
          Empty until built: change class="project-stub" to class="project", remove hidden. -->
     <section class="project" id="neural-ode" data-track="ml"
@@ -354,9 +354,117 @@
       </div>
     </section>
 
-    <!-- PROJECT SLOT: daedalus-diver (source: ~/Desktop/Projects Centralized/Daedalus Diver - PARSEC/).
-         Empty until built: change class="project-stub" to class="project", remove hidden. -->
-    <section class="project-stub" id="daedalus-diver" hidden></section>
+    <!-- PROJECT SLOT: daedalus-diver (source: ~/Desktop/Projects Centralized/Daedalus Diver - PARSEC/). Hardware track; shared hardware
+         beats (process wall, part callouts, clips) live in css/hardware.css + js/hardware.js. -->
+    <section class="project" id="daedalus-diver" data-track="hardware"
+             data-tags="Aerospace Hardware Robotics"
+             data-short="Daedalus Diver" data-when="2026"
+             style="--tint: 214, 196, 140">
+
+      <header class="project__head">
+        <div>
+          <p class="project__kicker">Caltech PARSEC &middot; Controls &middot; Project Lead</p>
+          <h2 class="project__title">Daedalus Diver: Coaxial Ducted-Fan Vehicle</h2>
+          <p class="project__line">Building a coaxial ducted-fan vehicle with 8 control surfaces to execute a SpaceX Starship-style flip maneuver.</p>
+        </div>
+        <p class="project__when">Fall 2026 &ndash; Present</p>
+      </header>
+
+      <!-- 1. The process: notes, CAD, plots and build photos drift past as you scroll. -->
+      <div class="beat hw-wall" data-wall>
+        <div class="hw-wall__stick">
+          <p class="beat__label"><span>01</span>The process</p>
+          <p class="hw-wall__ghost" aria-hidden="true">Diver</p>
+          <div class="hw-wall__rows">
+          <div class="hw-row" data-speed="-1">
+            <figure class="hw-card hw-card--m" style="--r:1.5deg;--dy:-2vh;--ov:-40px"><img src="assets/daedalus-diver/wall/note-sizing-001.jpg" width="566" height="820" alt="" loading="lazy" decoding="async"><figcaption>early sizing</figcaption></figure>
+            <figure class="hw-card hw-card--l" style="--r:1deg;--dy:0vh;--ov:-30px"><img src="assets/daedalus-diver/wall/cad-onshape-front-flared.jpg" width="671" height="820" alt="" loading="lazy" decoding="async"></figure>
+            <figure class="hw-card hw-card--s" style="--r:2deg;--dy:1vh;--ov:-50px"><img src="assets/daedalus-diver/wall/photo-6276.jpg" width="615" height="820" alt="" loading="lazy" decoding="async"></figure>
+            <figure class="hw-card hw-card--m" style="--r:1.5deg;--dy:2vh;--ov:-30px"><img src="assets/daedalus-diver/wall/plot-1-three-vs-five-thrust.jpg" width="820" height="393" alt="" loading="lazy" decoding="async"></figure>
+            <figure class="hw-card hw-card--l" style="--r:-2deg;--dy:1vh"><img src="assets/daedalus-diver/wall/photo-6281.jpg" width="615" height="820" alt="" loading="lazy" decoding="async"></figure>
+            <figure class="hw-card hw-card--s" style="--r:-1deg;--dy:2vh"><img src="assets/daedalus-diver/wall/note-sizing-002.jpg" width="566" height="820" alt="" loading="lazy" decoding="async"></figure>
+            <figure class="hw-card hw-card--m" style="--r:-1.5deg;--dy:-1vh"><img src="assets/daedalus-diver/wall/cad-onshape-iso.jpg" width="656" height="820" alt="" loading="lazy" decoding="async"></figure>
+            <figure class="hw-card hw-card--l" style="--r:-1deg;--dy:-2vh"><img src="assets/daedalus-diver/wall/photo-6264.jpg" width="615" height="820" alt="" loading="lazy" decoding="async"></figure>
+            <figure class="hw-card hw-card--s" style="--r:-2deg;--dy:0vh"><img src="assets/daedalus-diver/wall/plot-fade-at-100.jpg" width="820" height="218" alt="" loading="lazy" decoding="async"></figure>
+          </div>
+          <div class="hw-row" data-speed="0.8">
+            <figure class="hw-card hw-card--l" style="--r:1deg;--dy:0vh;--ov:-30px"><img src="assets/daedalus-diver/wall/photo-vehicle.jpg" width="407" height="820" alt="" loading="lazy" decoding="async"></figure>
+            <figure class="hw-card hw-card--s" style="--r:2deg;--dy:1vh;--ov:-50px"><img src="assets/daedalus-diver/wall/cad-onshape-isometric-flared.jpg" width="671" height="820" alt="" loading="lazy" decoding="async"><figcaption>rig CAD</figcaption></figure>
+            <figure class="hw-card hw-card--l" style="--r:-2deg;--dy:1vh"><img src="assets/daedalus-diver/wall/photo-6278.jpg" width="615" height="820" alt="" loading="lazy" decoding="async"></figure>
+            <figure class="hw-card hw-card--s" style="--r:-1deg;--dy:2vh"><img src="assets/daedalus-diver/wall/note-sizing-003.jpg" width="562" height="820" alt="" loading="lazy" decoding="async"></figure>
+            <figure class="hw-card hw-card--m" style="--r:-1.5deg;--dy:-1vh"><img src="assets/daedalus-diver/wall/photo-6283.jpg" width="615" height="820" alt="" loading="lazy" decoding="async"></figure>
+            <figure class="hw-card hw-card--m" style="--r:-1deg;--dy:-2vh"><img src="assets/daedalus-diver/wall/plot-3-mount-position.jpg" width="820" height="393" alt="" loading="lazy" decoding="async"></figure>
+            <figure class="hw-card hw-card--s" style="--r:-2deg;--dy:0vh"><img src="assets/daedalus-diver/wall/photo-6287.jpg" width="615" height="820" alt="" loading="lazy" decoding="async"></figure>
+            <figure class="hw-card hw-card--m" style="--r:1.5deg;--dy:-2vh;--ov:-40px"><img src="assets/daedalus-diver/wall/cad-assembly-front.jpg" width="456" height="820" alt="" loading="lazy" decoding="async"></figure>
+          </div>
+          <div class="hw-row" data-speed="-0.6">
+            <figure class="hw-card hw-card--s" style="--r:2deg;--dy:1vh;--ov:-50px"><img src="assets/daedalus-diver/wall/photo-6277.jpg" width="615" height="820" alt="" loading="lazy" decoding="async"></figure>
+            <figure class="hw-card hw-card--m" style="--r:1.5deg;--dy:2vh;--ov:-30px"><img src="assets/daedalus-diver/wall/plot-timeseries-spacings.jpg" width="820" height="494" alt="" loading="lazy" decoding="async"></figure>
+            <figure class="hw-card hw-card--l" style="--r:-2deg;--dy:1vh"><img src="assets/daedalus-diver/wall/cad-onshape-iso-mount.jpg" width="671" height="820" alt="" loading="lazy" decoding="async"></figure>
+            <figure class="hw-card hw-card--s" style="--r:-1deg;--dy:2vh"><img src="assets/daedalus-diver/wall/photo-6282.jpg" width="615" height="820" alt="" loading="lazy" decoding="async"></figure>
+            <figure class="hw-card hw-card--m" style="--r:-1.5deg;--dy:-1vh"><img src="assets/daedalus-diver/wall/plot-run2.jpg" width="740" height="820" alt="" loading="lazy" decoding="async"><figcaption>full-vehicle run</figcaption></figure>
+            <figure class="hw-card hw-card--s" style="--r:-2deg;--dy:0vh"><img src="assets/daedalus-diver/wall/photo-6289.jpg" width="615" height="820" alt="" loading="lazy" decoding="async"></figure>
+            <figure class="hw-card hw-card--m" style="--r:1.5deg;--dy:-2vh;--ov:-40px"><img src="assets/daedalus-diver/wall/plot-4-full-throttle-by-slot.jpg" width="820" height="393" alt="" loading="lazy" decoding="async"></figure>
+            <figure class="hw-card hw-card--l" style="--r:1deg;--dy:0vh;--ov:-30px"><img src="assets/daedalus-diver/wall/photo-6285.jpg" width="615" height="820" alt="" loading="lazy" decoding="async"></figure>
+            <figure class="hw-card hw-card--s" style="--r:2deg;--dy:1vh;--ov:-50px"><img src="assets/daedalus-diver/wall/photo-6279.jpg" width="615" height="820" alt="" loading="lazy" decoding="async"></figure>
+            <figure class="hw-card hw-card--s" style="--r:1.5deg;--dy:2vh;--ov:-30px"><img src="assets/daedalus-diver/wall/plot-battery-effect.jpg" width="820" height="216" alt="" loading="lazy" decoding="async"></figure>
+          </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. The full vehicle CAD (the team's model) assembling itself as you scroll. -->
+      <div class="beat beat--scrub dd-cad" data-dd-cad>
+        <div class="scrub__stick">
+          <p class="beat__label"><span>02</span>The vehicle</p>
+          <canvas class="dd-cad__canvas" aria-label="The full Daedalus Diver CAD model: its parts start scattered and fly together into the assembled vehicle as you scroll."></canvas>
+        </div>
+      </div>
+
+      <!-- 3. The test rig, parts called out one by one. -->
+      <div class="beat hw-reveal" data-reveal>
+        <div class="hw-reveal__stick">
+          <p class="beat__label"><span>03</span>The test rig</p>
+          <div class="hw-reveal__body">
+          <figure class="hw-photo" style="--ar:0.75">
+            <img src="assets/daedalus-diver/rig.jpg" width="1200" height="1600"
+                 alt="The printed thrust-test rig standing on a bench: a black exhaust flange on top, a grey fan tube with bayonet slots, a yellow honeycomb inlet tube and an orange flared stand." loading="lazy">
+            <span class="hw-callout hw-callout--r" data-step="0.12" style="--x:66%;--y:8%"><b>exhaust flange</b></span>
+            <span class="hw-callout hw-callout--r" data-step="0.24" style="--x:61.5%;--y:36.5%"><b>fan tube</b></span>
+            <span class="hw-callout hw-callout--r" data-step="0.36" style="--x:63%;--y:66%"><b>inlet tube</b></span>
+            <span class="hw-callout hw-callout--l" data-step="0.48" style="--x:55%;--y:88%"><b>flared stand</b></span>
+          </figure>
+          <ul class="hw-notes">
+            <li data-step="0.30">A printed rig holds the two fans alone, inlet down on a scale.</li>
+            <li data-step="0.45">Bayonet slots move the upper fan to test spacing.</li>
+            <li data-step="0.60">Every run logs thrust, RPM, current and voltage.</li>
+          </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Real clips. The scale run (T010) plays beside its own logged thrust, current and
+           voltage, which follow the video's clock (js/daedalus-diver.js). -->
+      <div class="beat beat--scrub beat--hold hw-clips hw-clips--tall">
+        <div class="scrub__stick">
+          <p class="beat__label"><span>04</span>In action</p>
+          <div class="hw-clips__grid" data-dd-sync>
+            <figure class="viz">
+              <video class="clip" src="assets/daedalus-diver/spinup.mp4" poster="assets/daedalus-diver/spinup.jpg" muted loop playsinline preload="none"></video>
+              <figcaption>Full vehicle on the stand</figcaption>
+            </figure>
+            <figure class="viz">
+              <video class="clip" data-dd-run src="assets/daedalus-diver/scale.mp4" poster="assets/daedalus-diver/scale.jpg" muted loop playsinline preload="none"></video>
+              <figcaption>Thrust on the scale</figcaption>
+            </figure>
+            <figure class="viz">
+              <canvas class="dd-sync__canvas" aria-label="Thrust, current and voltage logged during the scale run, drawn in step with the video as the throttle steps up and cuts out."></canvas>
+              <figcaption>Logged on the same run</figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <!-- PROJECT SLOT: graph-slam (source: ~/Desktop/Projects Centralized/Graph SLAM Robot - ME129/). Hardware track; shared hardware
          beats (process wall, part callouts, clips) live in css/hardware.css + js/hardware.js. -->
@@ -456,6 +564,106 @@
             <figure class="viz">
               <video class="clip" src="assets/graph-slam/competition.mp4" poster="assets/graph-slam/competition.jpg" muted loop playsinline preload="none"></video>
               <figcaption>Competition day</figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROJECT SLOT: hoist-crane (source: ~/Desktop/Projects Centralized/Hoist Crane CAD/). Hardware track;
+         shared hardware beats live in css/hardware.css + js/hardware.js. -->
+    <section class="project" id="hoist-crane" data-track="hardware"
+             data-tags="Hardware Robotics"
+             data-short="Hoist Crane" data-when="2025"
+             style="--tint: 120, 150, 220">
+
+      <header class="project__head">
+        <div>
+          <p class="project__kicker">Personal project</p>
+          <h2 class="project__title">3D-Printed Hoist Crane</h2>
+          <p class="project__line">A hoist crane modelled on a historical drawing, printed and swung by a stepper from the laptop.</p>
+        </div>
+        <p class="project__when">Winter 2025</p>
+      </header>
+
+      <!-- 1. The process: the drawing it came from, sketches, CAD and prints. -->
+      <div class="beat hw-wall" data-wall>
+        <div class="hw-wall__stick">
+          <p class="beat__label"><span>01</span>The process</p>
+          <p class="hw-wall__ghost" aria-hidden="true">Crane</p>
+          <div class="hw-wall__rows">
+          <div class="hw-row" data-speed="-1">
+            <figure class="hw-card hw-card--l" style="--r:-2deg;--dy:1vh"><img src="assets/hoist-crane/wall/inspiration.jpg" width="242" height="300" alt="" loading="lazy" decoding="async"><figcaption>inspiration</figcaption></figure>
+            <figure class="hw-card hw-card--m" style="--r:1.5deg;--dy:-2vh;--ov:-40px"><img src="assets/hoist-crane/wall/photo-3492.jpg" width="615" height="820" alt="" loading="lazy" decoding="async"></figure>
+            <figure class="hw-card hw-card--s" style="--r:-1deg;--dy:2vh"><img src="assets/hoist-crane/wall/sketch-3552.jpg" width="513" height="820" alt="" loading="lazy" decoding="async"></figure>
+            <figure class="hw-card hw-card--l" style="--r:1deg;--dy:0vh;--ov:-30px"><img src="assets/hoist-crane/wall/photo-3509.jpg" width="615" height="820" alt="" loading="lazy" decoding="async"></figure>
+            <figure class="hw-card hw-card--m" style="--r:-1.5deg;--dy:-1vh"><img src="assets/hoist-crane/wall/cad-screen-0.jpg" width="820" height="461" alt="" loading="lazy" decoding="async"></figure>
+            <figure class="hw-card hw-card--s" style="--r:2deg;--dy:1vh;--ov:-50px"><img src="assets/hoist-crane/wall/photo-3525.jpg" width="615" height="820" alt="" loading="lazy" decoding="async"></figure>
+            <figure class="hw-card hw-card--m" style="--r:1deg;--dy:-1vh;--ov:-30px"><img src="assets/hoist-crane/wall/photo-laptop.jpg" width="820" height="461" alt="" loading="lazy" decoding="async"></figure>
+          </div>
+          <div class="hw-row" data-speed="0.8">
+            <figure class="hw-card hw-card--l" style="--r:-1deg;--dy:-2vh"><img src="assets/hoist-crane/wall/photo-3578.jpg" width="615" height="820" alt="" loading="lazy" decoding="async"></figure>
+            <figure class="hw-card hw-card--m" style="--r:1.5deg;--dy:2vh;--ov:-30px"><img src="assets/hoist-crane/wall/sketch-3556.jpg" width="820" height="810" alt="" loading="lazy" decoding="async"><figcaption>tower</figcaption></figure>
+            <figure class="hw-card hw-card--s" style="--r:-2deg;--dy:0vh"><img src="assets/hoist-crane/wall/photo-3522.jpg" width="615" height="820" alt="" loading="lazy" decoding="async"></figure>
+            <figure class="hw-card hw-card--m" style="--r:-2deg;--dy:1vh"><img src="assets/hoist-crane/wall/cad-screen-1.jpg" width="820" height="461" alt="" loading="lazy" decoding="async"></figure>
+            <figure class="hw-card hw-card--m" style="--r:1.5deg;--dy:-2vh;--ov:-40px"><img src="assets/hoist-crane/wall/photo-hanging.jpg" width="461" height="820" alt="" loading="lazy" decoding="async"></figure>
+            <figure class="hw-card hw-card--s" style="--r:-1deg;--dy:2vh"><img src="assets/hoist-crane/wall/photo-3526.jpg" width="615" height="820" alt="" loading="lazy" decoding="async"></figure>
+            <figure class="hw-card hw-card--m" style="--r:-1.5deg;--dy:1vh"><img src="assets/hoist-crane/wall/photo-code.jpg" width="820" height="461" alt="" loading="lazy" decoding="async"></figure>
+          </div>
+          <div class="hw-row" data-speed="-0.6">
+            <figure class="hw-card hw-card--m" style="--r:1deg;--dy:0vh;--ov:-30px"><img src="assets/hoist-crane/wall/cad-screen-2.jpg" width="820" height="461" alt="" loading="lazy" decoding="async"></figure>
+            <figure class="hw-card hw-card--m" style="--r:-1.5deg;--dy:-1vh"><img src="assets/hoist-crane/wall/photo-3523.jpg" width="615" height="820" alt="" loading="lazy" decoding="async"></figure>
+            <figure class="hw-card hw-card--s" style="--r:2deg;--dy:1vh;--ov:-50px"><img src="assets/hoist-crane/wall/sketch-3557.jpg" width="820" height="552" alt="" loading="lazy" decoding="async"><figcaption>string routing</figcaption></figure>
+            <figure class="hw-card hw-card--l" style="--r:-1deg;--dy:-2vh"><img src="assets/hoist-crane/wall/photo-box.jpg" width="461" height="820" alt="" loading="lazy" decoding="async"></figure>
+            <figure class="hw-card hw-card--m" style="--r:1.5deg;--dy:2vh;--ov:-30px"><img src="assets/hoist-crane/wall/photo-wheel.jpg" width="461" height="820" alt="" loading="lazy" decoding="async"></figure>
+            <figure class="hw-card hw-card--s" style="--r:2deg;--dy:-2vh;--ov:-40px"><img src="assets/hoist-crane/wall/photo-lift.jpg" width="461" height="820" alt="" loading="lazy" decoding="async"></figure>
+            <figure class="hw-card hw-card--s" style="--r:-2deg;--dy:0vh"><img src="assets/hoist-crane/wall/inspiration.jpg" width="242" height="300" alt="" loading="lazy" decoding="async"></figure>
+          </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. The crane, parts called out, next to the drawing that inspired it. -->
+      <div class="beat hw-reveal" data-reveal>
+        <div class="hw-reveal__stick">
+          <p class="beat__label"><span>02</span>The crane</p>
+          <div class="hw-reveal__body">
+          <figure class="hw-photo" style="--ar:0.75">
+            <img src="assets/hoist-crane/crane.jpg" width="1200" height="1600"
+                 alt="The printed crane on a workbench: a two-legged tower on a square base, a boom with two pulleys on top and spoked wheels on the axles." loading="lazy">
+            <span class="hw-callout hw-callout--l" data-step="0.12" style="--x:28%;--y:28%"><b>pulleys</b></span>
+            <span class="hw-callout hw-callout--r" data-step="0.24" style="--x:50%;--y:33%"><b>boom</b></span>
+            <span class="hw-callout hw-callout--l" data-step="0.36" style="--x:33%;--y:53%"><b>hand wheel</b></span>
+            <span class="hw-callout hw-callout--r" data-step="0.48" style="--x:51%;--y:63%"><b>tower</b></span>
+            <span class="hw-callout hw-callout--l" data-step="0.6" style="--x:40%;--y:78%"><b>base</b></span>
+          </figure>
+          <div class="hw-side">
+            <figure class="hw-inspo" data-step="0.05">
+              <img src="assets/hoist-crane/inspiration.jpg" width="242" height="300" alt="A historical pen drawing of a hoist crane: a tall tower, a long boom with a pulley at its end and a rope down to the load." loading="lazy">
+              <figcaption>Inspiration</figcaption>
+            </figure>
+            <ul class="hw-notes">
+              <li data-step="0.3">Sketched the drive train, then modelled every part in CAD.</li>
+              <li data-step="0.45">Printed the tower, boom, pulleys and wheels.</li>
+              <li data-step="0.6">A stepper on the tower shaft swings the boom on command.</li>
+            </ul>
+          </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Driving it: from the laptop, and with two push buttons. -->
+      <div class="beat beat--scrub beat--hold hw-clips">
+        <div class="scrub__stick">
+          <p class="beat__label"><span>03</span>In action</p>
+          <div class="hw-clips__grid">
+            <figure class="viz">
+              <video class="clip" src="assets/hoist-crane/slew.mp4" poster="assets/hoist-crane/slew.jpg" muted loop playsinline preload="none"></video>
+              <figcaption>Swinging the boom from the laptop</figcaption>
+            </figure>
+            <figure class="viz">
+              <video class="clip" src="assets/hoist-crane/buttons.mp4" poster="assets/hoist-crane/buttons.jpg" muted loop playsinline preload="none"></video>
+              <figcaption>Two buttons, like a joystick</figcaption>
             </figure>
           </div>
         </div>
@@ -569,17 +777,100 @@
       </div>
     </section>
 
-    <!-- PROJECT SLOT: rocket-com (source: ~/Desktop/Projects Centralized/Rocket COM - PARSEC GNC/).
-         Empty until built: change class="project-stub" to class="project", remove hidden. -->
-    <section class="project-stub" id="rocket-com" hidden></section>
+    <!-- PROJECT SLOT: rocket-com (source: ~/Desktop/Projects Centralized/Rocket COM - PARSEC GNC/). Hardware track; shared hardware
+         beats (process wall, part callouts, clips) live in css/hardware.css + js/hardware.js. -->
+    <section class="project" id="rocket-com" data-track="hardware"
+             data-tags="Aerospace Hardware"
+             data-short="Rocket COM" data-when="2025"
+             style="--tint: 168, 200, 140">
+
+      <header class="project__head">
+        <div>
+          <p class="project__kicker">Caltech PARSEC &middot; GNC</p>
+          <h2 class="project__title">Rocket COM &amp; Propellant Drain Modeling</h2>
+          <p class="project__line">Engineered a COM-emulation hardware system that actuates a battery pack up/down the test vehicle&rsquo;s trunk to physically simulate real-time propellant depletion and resulting center-of-mass shifts.</p>
+        </div>
+        <p class="project__when">Fall 2025</p>
+      </header>
+
+      <!-- 1. The process: notes, CAD, plots and build photos drift past as you scroll. -->
+      <div class="beat hw-wall" data-wall>
+        <div class="hw-wall__stick">
+          <p class="beat__label"><span>01</span>The process</p>
+          <p class="hw-wall__ghost" aria-hidden="true">COM</p>
+          <div class="hw-wall__rows">
+          <div class="hw-row" data-speed="-1">
+            <figure class="hw-card hw-card--m" style="--r:1.5deg;--dy:-2vh;--ov:-40px"><img src="assets/rocket-com/wall/note-hardware-1.jpg" width="671" height="820" alt="" loading="lazy" decoding="async"><figcaption>hardware sketch</figcaption></figure>
+            <figure class="hw-card hw-card--s" style="--r:1deg;--dy:0vh;--ov:-30px"><img src="assets/rocket-com/wall/doc-code-0.jpg" width="458" height="144" alt="" loading="lazy" decoding="async"></figure>
+            <figure class="hw-card hw-card--s" style="--r:2deg;--dy:1vh;--ov:-50px"><img src="assets/rocket-com/wall/note-tracking-0.jpg" width="653" height="820" alt="" loading="lazy" decoding="async"></figure>
+            <figure class="hw-card hw-card--m" style="--r:1.5deg;--dy:2vh;--ov:-30px"><img src="assets/rocket-com/wall/photo-top.jpg" width="779" height="820" alt="" loading="lazy" decoding="async"></figure>
+            <figure class="hw-card hw-card--l" style="--r:-2deg;--dy:1vh"><img src="assets/rocket-com/wall/note-com-1.jpg" width="544" height="820" alt="" loading="lazy" decoding="async"></figure>
+            <figure class="hw-card hw-card--l" style="--r:-1deg;--dy:2vh"><img src="assets/rocket-com/wall/doc-page-0.jpg" width="820" height="610" alt="" loading="lazy" decoding="async"></figure>
+          </div>
+          <div class="hw-row" data-speed="0.8">
+            <figure class="hw-card hw-card--l" style="--r:-2deg;--dy:1vh"><img src="assets/rocket-com/wall/note-tracking-1.jpg" width="656" height="820" alt="" loading="lazy" decoding="async"></figure>
+            <figure class="hw-card hw-card--s" style="--r:-1deg;--dy:2vh"><img src="assets/rocket-com/wall/doc-code-1.jpg" width="498" height="400" alt="" loading="lazy" decoding="async"><figcaption>blocking input</figcaption></figure>
+            <figure class="hw-card hw-card--m" style="--r:-1.5deg;--dy:-1vh"><img src="assets/rocket-com/wall/note-hardware-2.jpg" width="601" height="820" alt="" loading="lazy" decoding="async"></figure>
+            <figure class="hw-card hw-card--l" style="--r:-1deg;--dy:-2vh"><img src="assets/rocket-com/wall/note-com-0.jpg" width="623" height="820" alt="" loading="lazy" decoding="async"></figure>
+            <figure class="hw-card hw-card--s" style="--r:-2deg;--dy:0vh"><img src="assets/rocket-com/wall/photo-boards.jpg" width="650" height="800" alt="" loading="lazy" decoding="async"></figure>
+            <figure class="hw-card hw-card--m" style="--r:1.5deg;--dy:-2vh;--ov:-40px"><img src="assets/rocket-com/wall/note-tracking-2.jpg" width="650" height="820" alt="" loading="lazy" decoding="async"></figure>
+          </div>
+          <div class="hw-row" data-speed="-0.6">
+            <figure class="hw-card hw-card--m" style="--r:-2deg;--dy:0vh"><img src="assets/rocket-com/wall/doc-code-3.jpg" width="780" height="408" alt="" loading="lazy" decoding="async"></figure>
+            <figure class="hw-card hw-card--m" style="--r:1.5deg;--dy:-2vh;--ov:-40px"><img src="assets/rocket-com/wall/note-com-2.jpg" width="656" height="820" alt="" loading="lazy" decoding="async"></figure>
+            <figure class="hw-card hw-card--l" style="--r:1deg;--dy:0vh;--ov:-30px"><img src="assets/rocket-com/wall/doc-page-2.jpg" width="820" height="585" alt="" loading="lazy" decoding="async"><figcaption>the fix</figcaption></figure>
+            <figure class="hw-card hw-card--s" style="--r:2deg;--dy:1vh;--ov:-50px"><img src="assets/rocket-com/wall/note-tracking-3.jpg" width="656" height="820" alt="" loading="lazy" decoding="async"></figure>
+            <figure class="hw-card hw-card--m" style="--r:1.5deg;--dy:2vh;--ov:-30px"><img src="assets/rocket-com/wall/doc-code-2.jpg" width="820" height="458" alt="" loading="lazy" decoding="async"></figure>
+            <figure class="hw-card hw-card--l" style="--r:-2deg;--dy:1vh"><img src="assets/rocket-com/wall/photo-laptop.jpg" width="745" height="820" alt="" loading="lazy" decoding="async"></figure>
+          </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. The hardware itself, parts called out one by one. -->
+      <div class="beat hw-reveal" data-reveal>
+        <div class="hw-reveal__stick">
+          <p class="beat__label"><span>02</span>The vehicle</p>
+          <div class="hw-reveal__body">
+          <figure class="hw-photo" style="--ar:0.75">
+            <img src="assets/rocket-com/vehicle.jpg" width="1050" height="1400"
+                 alt="PARSEC's test vehicle on its stand: four ducted fans at the top, a lead screw beside the carbon trunk, the battery pack on it, electronics lower down and a laptop at the base." loading="lazy">
+            <span class="hw-callout hw-callout--l" data-step="0.12" style="--x:33.2%;--y:11.8%"><b>ducted fans</b></span>
+            <span class="hw-callout hw-callout--r" data-step="0.24" style="--x:47.5%;--y:28.1%"><b>battery pack</b></span>
+            <span class="hw-callout hw-callout--l" data-step="0.36" style="--x:41.0%;--y:38.3%"><b>lead screw</b></span>
+            <span class="hw-callout hw-callout--r" data-step="0.48" style="--x:45.5%;--y:53.7%"><b>electronics</b></span>
+          </figure>
+          <ul class="hw-notes">
+            <li data-step="0.30">A stepper turns the lead screw; the battery rides it up and down.</li>
+            <li data-step="0.45">The flight computer sends a PWM command; the Arduino maps it to a position.</li>
+            <li data-step="0.60">An interrupt catches every pulse, so stepping never blocks the input.</li>
+          </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. The real rig (3x speed) beside a drawing of what it emulates: a rocket burning
+           propellant, its centre of mass sliding down. The drawing follows the video's clock. -->
+      <div class="beat beat--scrub beat--hold hw-clips hw-clips--two">
+        <div class="scrub__stick">
+          <p class="beat__label"><span>03</span>In action</p>
+          <div class="com-sync" data-com-sync>
+            <figure class="viz">
+              <video class="clip" src="assets/rocket-com/close.mp4" poster="assets/rocket-com/close.jpg" muted loop playsinline preload="none"></video>
+              <figcaption>Battery sliding down the trunk &middot; 3&times;</figcaption>
+            </figure>
+            <figure class="viz">
+              <canvas class="com-sync__canvas" aria-label="A rocket with a see-through tank: as it burns, the propellant level drops and its centre of mass slides down, in step with the video."></canvas>
+              <figcaption>What it emulates</figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <!-- PROJECT SLOT: gset-drone (source: ~/Desktop/Projects Centralized/GSET Drone A-star vs RRT-star/).
          Empty until built: change class="project-stub" to class="project", remove hidden. -->
     <section class="project-stub" id="gset-drone" hidden></section>
-
-    <!-- PROJECT SLOT: hoist-crane (source: ~/Desktop/Projects Centralized/Hoist Crane CAD/).
-         Empty until built: change class="project-stub" to class="project", remove hidden. -->
-    <section class="project-stub" id="hoist-crane" hidden></section>
 
     <!-- Shown when the chosen track has no projects yet. -->
     <div class="track-soon" hidden>
@@ -617,10 +908,10 @@
   <script src="js/hardware.js?v=1" defer></script>
   <script src="js/fmcts.js?v=4" defer></script>
   <script src="js/neural-ode.js?v=7" defer></script>
-  <script src="js/daedalus-diver.js?v=1" defer></script>
+  <script type="module" src="js/daedalus-diver.js?v=7"></script>
   <script src="js/graph-slam.js?v=1" defer></script>
   <script src="js/gimbal.js?v=1" defer></script>
-  <script src="js/rocket-com.js?v=1" defer></script>
+  <script src="js/rocket-com.js?v=4" defer></script>
   <script src="js/gset-drone.js?v=1" defer></script>
   <script src="js/hoist-crane.js?v=1" defer></script>
 </body>

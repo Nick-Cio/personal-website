@@ -1,1 +1,21 @@
 /* daedalus-diver: styles for this project section only (scope them under #daedalus-diver). */
+
+/* "The vehicle": the CAD assembling itself (js/daedalus-diver.js). */
+#daedalus-diver .dd-cad { height: 280vh; }
+#daedalus-diver .dd-cad__canvas { display: block; width: 100%; height: calc(86vh - 60px); }
+#daedalus-diver .dd-cad--failed { display: none; }
+@media (max-width: 760px) {
+  #daedalus-diver .dd-cad { height: 220vh; }
+  #daedalus-diver .dd-cad .scrub__stick { position: sticky; top: 8vh; }
+  #daedalus-diver .dd-cad__canvas { height: 70vh; }
+}
+
+/* "In action": the graphs beside the scale video, same size as a clip. */
+#daedalus-diver .dd-sync__canvas {
+  display: block; width: 100%; aspect-ratio: 3 / 4; max-height: calc(100vh - 300px);
+  border: 1px solid var(--line); background: rgba(237, 237, 237, 0.015);
+}
+@media (max-width: 760px) {
+  #daedalus-diver [data-dd-sync] { grid-template-columns: 1fr 1fr; }
+  #daedalus-diver [data-dd-sync] .viz:first-child { display: none; }
+}
