@@ -17,7 +17,7 @@
   const W = 600;
   const H = 800;
   const ctx = canvas.getContext("2d");
-  const ratio = window.devicePixelRatio || 1;
+  const ratio = Math.min(window.devicePixelRatio || 1, window.innerWidth < 900 ? 1.25 : 2); // iOS caps total canvas memory
   canvas.width = W * ratio;
   canvas.height = H * ratio;
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);

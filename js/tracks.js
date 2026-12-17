@@ -64,7 +64,7 @@
 
   function setupViz(canvas) {
     const ctx = canvas.getContext("2d");
-    const ratio = window.devicePixelRatio || 1;
+    const ratio = Math.min(window.devicePixelRatio || 1, window.innerWidth < 900 ? 1.25 : 2); // iOS caps total canvas memory
     canvas.width = VW * ratio;
     canvas.height = VH * ratio;
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);

@@ -107,7 +107,7 @@ function mount(canvas, model) {
   function resize() {
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth < 900 ? 1.5 : 2));
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     // Fit the vehicle (1 unit tall) with room for the scatter around it.
@@ -195,7 +195,7 @@ if (syncBox) {
   const W = 600;
   const H = 800;
   const ctx = canvas.getContext("2d");
-  const ratio = window.devicePixelRatio || 1;
+  const ratio = Math.min(window.devicePixelRatio || 1, window.innerWidth < 900 ? 1.25 : 2); // iOS caps total canvas memory
   canvas.width = W * ratio;
   canvas.height = H * ratio;
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
