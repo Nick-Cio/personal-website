@@ -10,7 +10,7 @@
   <meta property="og:title" content="Nick Ciordas">
   <meta property="og:image" content="assets/nick.jpg">
   <link rel="preload" href="assets/fonts/archivo-black-latin-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=q3">
+  <link rel="stylesheet" href="style.css?v=q5">
 </head>
 <body>
   <!-- Film grain over the whole page. -->
@@ -132,6 +132,23 @@
           <canvas class="scene" aria-label="The walking network is frozen. A smaller residual network lights up as the robot nears a block and helps it climb on."></canvas>
         </div>
       </div>
+
+      <!-- From the real training runs. -->
+      <div class="beat">
+        <p class="beat__label"><span>03</span>From my training runs</p>
+        <div class="beat--split">
+          <figure class="viz">
+            <video class="clip" src="assets/quadruped/parallel-training.mp4" poster="assets/quadruped/parallel-training.jpg"
+                   muted loop playsinline preload="none"></video>
+            <figcaption>Training: thousands of robots at once.</figcaption>
+          </figure>
+          <figure class="viz">
+            <video class="clip" src="assets/quadruped/residual-climbs.mp4" poster="assets/quadruped/residual-climbs.jpg"
+                   muted loop playsinline preload="none"></video>
+            <figcaption>Final policy: walker + residual, climbing.</figcaption>
+          </figure>
+        </div>
+      </div>
     </section>
 
     <footer class="contact">
@@ -153,7 +170,7 @@
       list.appendChild(copy);
     }
   </script>
-  <script src="js/site.js?v=q3" defer></script>
-  <script src="js/quadruped.js?v=q3" defer></script>
+  <script src="js/site.js?v=q5" defer></script>
+  <script src="js/quadruped.js?v=q5" defer></script>
 </body>
 </html>

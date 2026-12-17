@@ -413,3 +413,6 @@ body::before {
   .project__head { flex-direction: column; align-items: flex-start; gap: 16px; }
   .project__title { white-space: normal; font-size: clamp(26px, 8vw, 36px); }
 }
+.beat > .beat--split .clip { aspect-ratio: 16 / 10; object-fit: cover; height: auto; }
+.beat > .beat--split { align-items: start; }
+.beat--scrub + .beat:not(.beat--scrub) { margin-top: clamp(56px, 10vh, 110px); }
