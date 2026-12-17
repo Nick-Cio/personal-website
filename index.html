@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#050505">
+  <meta name="theme-color" content="#08090b">
   <title>Nick Ciordas</title>
-  <meta name="description" content="Nick Ciordas: Caltech undergrad in Electrical Engineering, working on robotics, physical AI and aerospace.">
+  <meta name="description" content="Nick Ciordas: Caltech undergrad in Electrical Engineering, working on robotics, physical AI and space exploration.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Nick Ciordas">
   <meta property="og:image" content="assets/nick.jpg">
@@ -13,54 +13,76 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <!-- Film grain over the whole page. -->
+  <svg class="grain" aria-hidden="true">
+    <filter id="noise">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+    <rect width="100%" height="100%" filter="url(#noise)"/>
+  </svg>
+
+  <header class="bar reveal">
+    <span class="bar__name">N. Ciordas</span>
+    <span class="bar__coords">34.1377&deg; N &nbsp;/&nbsp; 118.1253&deg; W &nbsp;&middot;&nbsp; Pasadena, CA</span>
+  </header>
+
   <main class="hero">
     <figure class="hero__photo reveal">
-      <img src="assets/nick.jpg" alt="Nick Ciordas" width="1196" height="1432">
+      <div class="frame">
+        <img src="assets/nick.jpg" alt="Nick Ciordas" width="1196" height="1432">
+        <span class="corner tl"></span><span class="corner tr"></span>
+        <span class="corner bl"></span><span class="corner br"></span>
+      </div>
+      <figcaption><span>FIG. 01</span><span>Caltech campus</span></figcaption>
     </figure>
 
     <section class="hero__text">
-      <p class="kicker reveal">Caltech &middot; Electrical Engineering &middot; Robotics</p>
-      <h1 class="name reveal">Nick<br>Ciordas</h1>
+      <p class="kicker reveal"><span class="dash"></span>Caltech &middot; Electrical Engineering &middot; Robotics</p>
+      <h1 class="name reveal">Nick<br>Ciordas<span class="dot">.</span></h1>
 
       <div class="intro reveal">
         <p>
           Hi, I'm Nick, an undergrad at Caltech studying Electrical Engineering with a focus on
-          robotics. I'm interested in <em>physical AI</em>, <em>aerospace</em>, and
+          robotics. I'm interested in <em>physical AI</em>, <em>space exploration</em>, and
           <em>game theory</em>.
         </p>
         <p>
-          Lately that's meant teaching a quadruped to climb ledges with reinforcement learning in
-          Soon-Jo Chung's lab, learning fluid dynamics with neural ODEs at UW, and building a
-          ducted-fan vehicle with Caltech's rocketry team.
+          I'm a researcher at Caltech's Autonomous Robotics &amp; Control Lab, where I train
+          quadrupeds with reinforcement learning, and an active member of Caltech's Propulsion
+          &middot; Aeronautics &middot; Rocket Systems Engineering Team (PARSEC), where I lead a
+          project on the Guidance, Navigation &amp; Controls subteam.
         </p>
         <p>
           Outside the lab I play D3 tennis for Caltech. I also love abstract board games and
-          imperfect-information games like poker and Figgie, which usually ends with me writing a
-          bot to play them.
+          imperfect-information games.
         </p>
       </div>
 
       <nav class="links reveal" aria-label="Links">
-        <a href="https://github.com/Nick-Cio" target="_blank" rel="noopener">GitHub</a>
-        <a href="https://www.linkedin.com/in/nicholas-ciordas-2058b12b4/" target="_blank" rel="noopener">LinkedIn</a>
-        <a href="mailto:nicholas.ciordas@gmail.com">Email</a>
+        <a href="https://github.com/Nick-Cio" target="_blank" rel="noopener">GitHub <span>&#8599;</span></a>
+        <a href="https://www.linkedin.com/in/nicholas-ciordas-2058b12b4/" target="_blank" rel="noopener">LinkedIn <span>&#8599;</span></a>
+        <a href="mailto:nicholas.ciordas@gmail.com">Email <span>&#8599;</span></a>
         <!-- TODO: add resume PDF link -->
       </nav>
     </section>
   </main>
 
-  <footer class="marquee reveal" aria-label="Affiliations">
-    <ul>
-      <li><img src="assets/logos/caltech.svg" alt="Caltech"></li>
-      <li class="wordmark" aria-label="Autonomous Robotics and Control Lab">
-        <span class="wordmark__big">ARCL</span>
-        <span class="wordmark__small">Autonomous Robotics<br>&amp; Control Lab</span>
-      </li>
-      <li><img class="neurips" src="assets/logos/neurips.svg" alt="NeurIPS"></li>
-      <li><img class="tall" src="assets/logos/aidyn_white.png" alt="NSF AI Institute in Dynamic Systems"></li>
-      <li><img class="neurips" src="assets/logos/uw.svg" alt="University of Washington"></li>
-      <li><img class="short" src="assets/logos/parsec_white.png" alt="PARSEC"></li>
-    </ul>
+  <footer class="affil reveal" aria-label="Affiliations">
+    <p class="affil__label">// Affiliations</p>
+    <div class="marquee">
+      <ul>
+        <li><img src="assets/logos/caltech.svg" alt="Caltech"></li>
+        <li class="wordmark" aria-label="Autonomous Robotics and Control Lab">
+          <span class="wordmark__big">ARCL</span>
+          <span class="wordmark__small">Autonomous Robotics<br>&amp; Control Lab</span>
+        </li>
+        <li><img class="big" src="assets/logos/neurips.svg" alt="NeurIPS"></li>
+        <li><img class="tall" src="assets/logos/aidyn_white.png" alt="NSF AI Institute in Dynamic Systems"></li>
+        <li><img class="big" src="assets/logos/uw.svg" alt="University of Washington"></li>
+        <li><img class="short" src="assets/logos/parsec_white.png" alt="PARSEC"></li>
+      </ul>
+    </div>
   </footer>
 
   <script>
