@@ -397,3 +397,19 @@ body::before {
 .scene { display: block; width: 100%; aspect-ratio: 1200 / 560; border: 1px solid var(--line); background: rgba(0, 0, 0, 0.25); }
 .beat--scrub { height: 230vh; margin-bottom: 0; }
 .scrub__stick { top: 14vh; }
+
+/* Tighter spacing (v3) */
+@media (min-width: 761px) {
+  .hero { padding-top: clamp(8px, 1.6vh, 20px); padding-bottom: clamp(6px, 1.2vh, 16px); }
+  .frame img { height: clamp(220px, calc(100svh - 250px), 760px); }
+  .affil { padding-top: clamp(6px, 1.2vh, 12px); }
+}
+.project { padding-top: clamp(48px, 9vh, 96px); }
+.project__head { margin-bottom: clamp(20px, 3.5vh, 36px); align-items: center; }
+.project__title { max-width: none; font-size: clamp(22px, 2.5vw, 38px); line-height: 1; white-space: nowrap; margin-bottom: 10px; }
+.project__kicker { margin-bottom: 10px; }
+.project__when { white-space: nowrap; margin: 0; }
+@media (max-width: 760px) {
+  .project__head { flex-direction: column; align-items: flex-start; gap: 16px; }
+  .project__title { white-space: normal; font-size: clamp(26px, 8vw, 36px); }
+}
