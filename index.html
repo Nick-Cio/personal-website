@@ -10,7 +10,7 @@
   <meta property="og:title" content="Nick Ciordas">
   <meta property="og:image" content="assets/nick.jpg">
   <link rel="preload" href="assets/fonts/archivo-black-latin-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=w2">
+  <link rel="stylesheet" href="style.css?v=w4">
   <link rel="stylesheet" href="css/fmcts.css?v=1">
   <link rel="stylesheet" href="css/neural-ode.css?v=1">
   <link rel="stylesheet" href="css/daedalus-diver.css?v=1">
@@ -126,7 +126,7 @@
       </header>
 
       <!-- Scene 1: a small network learns to walk; each fall updates its weights. -->
-      <div class="beat beat--scrub" data-scene="walk">
+      <div class="beat beat--scrub" data-scene="walk" data-checkpoints='[[0, "Falls over", "bad"], [0.175, "Stumbles"], [0.47, "Walks", "good"]]'>
         <div class="scrub__stick">
           <p class="beat__label"><span>01</span>Learning to walk</p>
           <canvas class="scene" aria-label="A small neural network controls a robot dog. It keeps collapsing at first; each time, its weights update, until it walks."></canvas>
@@ -134,7 +134,7 @@
       </div>
 
       <!-- Scene 2: the frozen walker plus a residual network that switches on at a block. -->
-      <div class="beat beat--scrub" data-scene="climb">
+      <div class="beat beat--scrub" data-scene="climb" data-checkpoints='[[0, "Walking"], [0.3, "Ledge ahead · residual on", "good"], [0.85, "On top"]]'>
         <div class="scrub__stick">
           <p class="beat__label"><span>02</span>Learning to climb</p>
           <canvas class="scene" aria-label="The walking network is frozen. A smaller residual network lights up as the robot nears a block and helps it climb on."></canvas>
@@ -179,7 +179,7 @@
       </header>
 
       <!-- Scene 1: an ensemble of networks learns to predict the next state. -->
-      <div class="beat beat--scrub" data-scene="wm-train">
+      <div class="beat beat--scrub" data-scene="wm-train" data-checkpoints='[[0, "Untrained · guesses scattered", "bad"], [0.4, "Training"], [0.85, "Accurate", "good"]]'>
         <div class="scrub__stick">
           <p class="beat__label"><span>01</span>Learning the world</p>
           <canvas class="scene" aria-label="Five networks see a state and an action and guess the next state. As training goes on, their guesses close in on what really happens."></canvas>
@@ -201,7 +201,7 @@
       </div>
 
       <!-- Scene 3: the world shifts; a residual head on the frozen model learns the fix. -->
-      <div class="beat beat--scrub" data-scene="wm-shift">
+      <div class="beat beat--scrub" data-scene="wm-shift" data-checkpoints='[[0, "Model matches world"], [0.18, "World changes · falls short", "bad"], [0.45, "Residual learns", "good"], [0.85, "On target", "good"]]'>
         <div class="scrub__stick">
           <p class="beat__label"><span>03</span>When the world changes</p>
           <canvas class="scene" aria-label="Drag goes up. The frozen world model now overshoots; a small residual network on top learns the correction."></canvas>
@@ -209,7 +209,7 @@
       </div>
 
       <!-- Scene 4: compounding error with depth, next to the paper's depth curves. -->
-      <div class="beat beat--scrub" data-scene="wm-depth">
+      <div class="beat beat--scrub" data-scene="wm-depth" data-checkpoints='[[0, "Shallow"], [0.517, "★ best · drag ×2.5", "good"], [0.717, "★ best · healthy"], [0.8, "Too deep", "bad"]]'>
         <div class="scrub__stick">
           <p class="beat__label"><span>04</span>Imagining too deep</p>
           <canvas class="scene" aria-label="Real and imagined paths drift apart as the model imagines further ahead. Next to it, return against imagination depth from the paper: the best depth drops as the world model gets more wrong."></canvas>
@@ -272,6 +272,7 @@
   <script src="js/draw.js?v=w2" defer></script>
   <script src="js/quadruped.js?v=w2" defer></script>
   <script src="js/worldmodel.js?v=w2" defer></script>
+  <script src="js/scrubbar.js?v=2" defer></script>
   <script src="js/fmcts.js?v=1" defer></script>
   <script src="js/neural-ode.js?v=1" defer></script>
   <script src="js/daedalus-diver.js?v=1" defer></script>

@@ -439,3 +439,39 @@ body::before {
 .knobs__budget { margin: 0 0 0 auto; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
 .knobs__budget b { color: var(--ink); font-weight: 700; font-size: 13px; }
 #world-models .beat--scrub { height: 200vh; }
+
+/* Scroll progress bar with checkpoints, at the top of scroll-driven scenes */
+:root { --bad: 196, 118, 118; }
+.scrubbar { --phase-plain: rgba(237, 237, 237, 0.75); --phase-bad: rgb(var(--bad)); --phase-good: rgb(var(--tint));
+  position: relative; height: 40px; margin: 0 0 12px; }
+.scrubbar:has(.is-low) { height: 58px; }
+.scrubbar__mark.is-low i { height: 30px; }
+.scrubbar__track { position: absolute; left: 0; right: 0; top: 4px; height: 4px; background: rgba(237, 237, 237, 0.06); }
+.scrubbar__colours { position: absolute; inset: 0; opacity: 0.18; }
+.scrubbar__fill { opacity: 1; clip-path: inset(0 100% 0 0); }
+.scrubbar__mark { position: absolute; top: 0; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; }
+.scrubbar__mark:first-of-type, .scrubbar__mark[style="left: 0%;"] { transform: none; align-items: flex-start; }
+.scrubbar__mark.is-end { transform: translateX(-100%); align-items: flex-end; }
+.scrubbar__mark i { display: block; width: 2px; height: 12px; background: rgba(237, 237, 237, 0.25); transition: background 0.3s; }
+.scrubbar__mark span { margin-top: 6px; white-space: nowrap; font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--muted); opacity: 0.6; transition: color 0.3s, opacity 0.3s; }
+.scrubbar__mark.is-past i { background: rgba(237, 237, 237, 0.7); }
+.scrubbar__mark.is-past span { opacity: 1; }
+.scrubbar__mark.is-now span { color: var(--ink); }
+.scrubbar__mark--bad.is-now span { color: rgb(var(--bad)); }
+.scrubbar__mark--good.is-now span { color: rgb(var(--tint)); }
+.scrubbar__mark--bad.is-past i { background: rgb(var(--bad)); }
+.scrubbar__mark--good.is-past i { background: rgb(var(--tint)); }
+@media (max-width: 760px) {
+  .scrubbar__mark span { display: none; }
+  .scrubbar__mark.is-now span { display: block; }
+  .scrubbar:has(.is-low) { height: 40px; }
+  .scrubbar__mark.is-low i { height: 12px; }
+}
+/* Phones: pinned scenes stay pinned, just over a shorter scroll. */
+@media (max-width: 760px) {
+  .beat--scrub, #world-models .beat--scrub { height: 170vh; }
+  .scrub__stick { position: sticky; top: 10vh; }
+  .beat--scrub.beat--hold { height: auto; }
+  .beat--hold .scrub__stick { position: static; }
+}
