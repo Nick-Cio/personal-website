@@ -63,7 +63,7 @@
 }
 .hw-photo img {
   display: block; width: 100%; height: 100%; object-fit: cover; border: 1px solid var(--line);
-  filter: grayscale(1) contrast(1.08) brightness(calc(0.6 + 0.35 * min(1, var(--p) * 4)));
+  filter: brightness(calc(0.6 + 0.35 * min(1, var(--p) * 4)));
 }
 /* A callout: a glowing dot on the part, a leader line, a label off to one side. */
 .hw-callout { position: absolute; left: var(--x); top: var(--y); width: 0; height: 0; opacity: 0; transition: opacity 0.45s; }
@@ -93,8 +93,9 @@
 
 /* ---------- 3. clips ---------- */
 .hw-clips__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; width: min(100%, calc((100vh - 260px) / 2 * 4 / 3 * 2 + 20px)); }
-.hw-clips .clip { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border: 1px solid var(--line); }
-.hw-clips--tall .hw-clips__grid { grid-template-columns: repeat(4, 1fr); width: 100%; }
+/* Steps 2 and 3 keep a muted colour (baked into the files); undo the site-wide greyscale. */
+.hw-clips .clip { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border: 1px solid var(--line); filter: none; }
+.hw-clips--tall .hw-clips__grid { grid-template-columns: repeat(3, 1fr); width: min(100%, calc((100vh - 300px) * 3 / 4 * 3 + 40px)); }
 .hw-clips--tall .clip { aspect-ratio: 3 / 4; max-height: calc(100vh - 300px); }
 .hw-clips figcaption { margin-top: 8px; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
 
