@@ -1,0 +1,180 @@
+@font-face {
+  font-family: "Barlow Condensed";
+  font-weight: 800;
+  font-display: swap;
+  src: url("assets/fonts/barlow-condensed-latin-800-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Hanken Grotesk";
+  font-weight: 400;
+  font-display: swap;
+  src: url("assets/fonts/hanken-grotesk-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Hanken Grotesk";
+  font-weight: 500;
+  font-display: swap;
+  src: url("assets/fonts/hanken-grotesk-latin-500-normal.woff2") format("woff2");
+}
+
+:root {
+  --bg: #050505;
+  --ink: #ecebe7;
+  --muted: #9a9893;
+  --faint: #5d5b57;
+  --accent: #ff8f3f;
+  --pad: clamp(20px, 4vw, 64px);
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+
+body {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  font-family: "Hanken Grotesk", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Hero: photo on the left, intro on the right. */
+.hero {
+  flex: 1;
+  width: min(100%, 1180px);
+  margin: 0 auto;
+  padding: clamp(40px, 8vh, 96px) var(--pad) clamp(32px, 6vh, 64px);
+  display: grid;
+  grid-template-columns: minmax(240px, 0.8fr) 1fr;
+  gap: clamp(32px, 6vw, 88px);
+  align-items: center;
+  align-content: center;
+}
+.hero > * { min-width: 0; }
+
+.hero__photo { margin: 0; }
+.hero__photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: 50% 30%;
+  border-radius: 6px;
+}
+
+.kicker {
+  margin: 0 0 14px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.name {
+  margin: 0 0 28px;
+  font-family: "Barlow Condensed", Impact, sans-serif;
+  font-weight: 800;
+  font-size: clamp(64px, 9vw, 128px);
+  line-height: 0.88;
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+}
+
+.intro { max-width: 34em; }
+.intro p {
+  margin: 0 0 16px;
+  font-size: clamp(15.5px, 1.15vw, 17.5px);
+  line-height: 1.62;
+  color: #c9c7c2;
+}
+.intro em { font-style: normal; color: var(--ink); }
+
+.links { display: flex; gap: 22px; margin-top: 26px; }
+.links a {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--faint);
+  padding-bottom: 3px;
+  transition: border-color 0.2s, color 0.2s;
+}
+.links a:hover { color: var(--accent); border-color: var(--accent); }
+
+/* Affiliations: logos slide past in a loop, faded out at both ends. */
+.marquee {
+  width: min(100%, 1180px);
+  margin: 0 auto;
+  padding: 0 var(--pad) clamp(28px, 5vh, 48px);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+}
+.marquee ul {
+  display: flex;
+  align-items: center;
+  gap: clamp(48px, 6vw, 88px);
+  width: max-content;
+  margin: 0;
+  padding: 8px 0;
+  list-style: none;
+  animation: slide 38s linear infinite;
+}
+.marquee:hover ul { animation-play-state: paused; }
+.marquee li { flex: none; display: flex; align-items: center; opacity: 0.62; transition: opacity 0.3s; }
+.marquee li:hover { opacity: 1; }
+
+/* Every logo is drawn in plain white so the strip reads as one set. */
+.marquee img {
+  display: block;
+  height: clamp(26px, 3vw, 38px);
+  width: auto;
+  filter: brightness(0) invert(1);
+}
+.marquee img.tall { height: clamp(30px, 3.4vw, 44px); }
+.marquee img.neurips, .marquee img.uw { height: clamp(44px, 4.6vw, 60px); }
+.marquee img.short { height: clamp(18px, 2vw, 26px); }
+
+.wordmark { gap: 10px; color: #fff; }
+.wordmark__big {
+  font-family: "Barlow Condensed", Impact, sans-serif;
+  font-weight: 800;
+  font-size: clamp(28px, 3vw, 38px);
+  line-height: 1;
+  letter-spacing: 0.04em;
+}
+.wordmark__small {
+  font-size: 11px;
+  line-height: 1.25;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+@keyframes slide { to { transform: translateX(calc(-50% - clamp(48px, 6vw, 88px) / 2)); } }
+
+/* A short fade-up on load; nothing else moves. */
+.reveal { animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.hero__photo.reveal { animation-delay: 0.05s; }
+.kicker.reveal { animation-delay: 0.15s; }
+.name.reveal { animation-delay: 0.22s; }
+.intro.reveal { animation-delay: 0.32s; }
+.links.reveal { animation-delay: 0.42s; }
+.marquee.reveal { animation-name: fade; animation-delay: 0.55s; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes fade { from { opacity: 0; } }
+
+@media (max-width: 760px) {
+  .hero { grid-template-columns: minmax(0, 1fr); gap: 28px; padding-top: 28px; }
+  .hero__photo img { aspect-ratio: 1 / 1; max-width: 360px; }
+  .name { font-size: clamp(56px, 17vw, 88px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal { animation: none; }
+  .marquee ul { animation: none; }
+}
