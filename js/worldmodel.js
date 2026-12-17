@@ -213,7 +213,7 @@
     const tint = tintOf(section);
     const arena = makeArena(925, 280, 215);
     const toPx = arena.toPx;
-    const members = makeEnsemble([2, 4, 4, 1], 140, 420, 220, 54, 11);
+    const members = makeEnsemble([2, 4, 4, 1], 160, 520, 250, 72, 14);
 
     const evader = makeBody(0, 0);
     const pursuers = [makeBody(-0.8, -0.8, 2.2), makeBody(0.8, -0.8, 2.6), makeBody(0.8, 0.8, 3)];
@@ -328,31 +328,18 @@
       }
     }
 
-    // A meter of how far the guesses land from the truth; it shrinks as training goes on.
-    function drawErrorMeter() {
-      const x0 = 110;
-      const x1 = 430;
-      const y = 440;
-      const frac = (errorNow() - 0.02) / 0.4;
-      label(ctx, "prediction error", x0, y - 16, 0.5);
-      ctx.fillStyle = `rgba(${INK},0.08)`;
-      ctx.fillRect(x0, y, x1 - x0, 8);
-      ctx.fillStyle = `rgb(${tint})`;
-      ctx.fillRect(x0, y, (x1 - x0) * clamp(frac, 0.02, 1), 8);
-      label(ctx, "training \u2192", x1, y + 30, 0.35, "right");
-    }
-
     function render() {
       ctx.clearRect(0, 0, W, 560);
       const output = members[0].layers[members[0].layers.length - 1][0];
       const inputs = members[0].layers[0];
       wire(ctx, [output.x + 14, output.y], guessCentre(), clock, 0.35, tint, -40);
       drawEnsemble(ctx, members, clock, { glow: 1, colour: tint, forward: true });
-      label(ctx, "world model \u00b7 ensemble of 5", 110, 362, 0.5);
+      label(ctx, "world model \u00b7 ensemble of 5", 125, 432, 0.55);
       label(ctx, "state", inputs[0].x - 20, inputs[0].y + 4, 0.45, "right");
       label(ctx, "action", inputs[1].x - 20, inputs[1].y + 4, 0.45, "right");
-      label(ctx, "next state", output.x, output.y + 32, 0.45, "center");
-      drawErrorMeter();
+      ctx.fillStyle = "#0c0c0c";
+      ctx.fillRect(output.x - 44, output.y + 26, 88, 18);
+      label(ctx, "next state", output.x, output.y + 39, 0.6, "center");
       const flying = cycleTime > LOOK * DT && cycleTime < LOOK * DT + FLIGHT;
       if (flying) {
         packet(ctx, toPx(truth), [inputs[1].x - 14, inputs[1].y + 40], (cycleTime - LOOK * DT) / FLIGHT, tint);
