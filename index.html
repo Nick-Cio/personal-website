@@ -10,7 +10,7 @@
   <meta property="og:title" content="Nick Ciordas">
   <meta property="og:image" content="assets/nick.jpg">
   <link rel="preload" href="assets/fonts/archivo-black-latin-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=q6">
+  <link rel="stylesheet" href="style.css?v=w1">
 </head>
 <body>
   <!-- Film grain over the whole page. -->
@@ -153,6 +153,62 @@
       </div>
     </section>
 
+    <section class="project" id="world-models"
+             data-tags="AI Research"
+             data-short="World Models" data-when="2026"
+             style="--tint: 156, 190, 164">
+
+      <header class="project__head">
+        <div>
+          <p class="project__kicker">NeurIPS 2026 Workshop &middot; First author</p>
+          <h2 class="project__title">Plan Shallow While You Learn</h2>
+          <p class="project__line">
+            Shifting compute from imagination depth to search breadth won on every corrupted
+            tier at equal budget.
+          </p>
+        </div>
+        <p class="project__when">Summer, Fall 2026</p>
+      </header>
+
+      <!-- Scene 1: an ensemble of networks learns to predict the next state. -->
+      <div class="beat beat--scrub" data-scene="wm-train">
+        <div class="scrub__stick">
+          <p class="beat__label"><span>01</span>Learning the world</p>
+          <canvas class="scene" aria-label="Five networks see a state and an action and guess the next state. As training goes on, their guesses close in on what really happens."></canvas>
+        </div>
+      </div>
+
+      <!-- Scene 2: MPC imagines many futures with the world model. K, H, N are live toggles. -->
+      <div class="beat beat--scrub" data-scene="wm-mpc">
+        <div class="scrub__stick">
+          <p class="beat__label"><span>02</span>Imagining with MPC</p>
+          <canvas class="scene" aria-label="The planner imagines many action sequences with the world model, keeps the best ones, refines, then takes one step."></canvas>
+          <div class="knobs">
+            <div class="knob" data-knob="K"><span class="knob__name">K &middot; breadth</span><button>8</button><button>16</button><button class="is-on">32</button><button>64</button></div>
+            <div class="knob" data-knob="H"><span class="knob__name">H &middot; depth</span><button>4</button><button>8</button><button class="is-on">12</button><button>16</button></div>
+            <div class="knob" data-knob="N"><span class="knob__name">N &middot; rounds</span><button>1</button><button class="is-on">3</button><button>6</button></div>
+            <p class="knobs__budget"><b data-budget>1,152</b> imagined steps / move</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scene 3: the world shifts; a residual head on the frozen model learns the fix. -->
+      <div class="beat beat--scrub" data-scene="wm-shift">
+        <div class="scrub__stick">
+          <p class="beat__label"><span>03</span>When the world changes</p>
+          <canvas class="scene" aria-label="Drag goes up. The frozen world model now overshoots; a small residual network on top learns the correction."></canvas>
+        </div>
+      </div>
+
+      <!-- Scene 4: compounding error with depth, next to the paper's depth curves. -->
+      <div class="beat beat--scrub" data-scene="wm-depth">
+        <div class="scrub__stick">
+          <p class="beat__label"><span>04</span>Imagining too deep</p>
+          <canvas class="scene" aria-label="Real and imagined paths drift apart as the model imagines further ahead. Next to it, return against imagination depth from the paper: the best depth drops as the world model gets more wrong."></canvas>
+        </div>
+      </div>
+    </section>
+
     <footer class="contact">
       <p class="contact__line">Want the technical details?</p>
       <nav class="links" aria-label="Contact">
@@ -172,7 +228,9 @@
       list.appendChild(copy);
     }
   </script>
-  <script src="js/site.js?v=q6" defer></script>
-  <script src="js/quadruped.js?v=q6" defer></script>
+  <script src="js/site.js?v=w1" defer></script>
+  <script src="js/draw.js?v=w1" defer></script>
+  <script src="js/quadruped.js?v=w1" defer></script>
+  <script src="js/worldmodel.js?v=w1" defer></script>
 </body>
 </html>

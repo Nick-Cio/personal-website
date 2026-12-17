@@ -423,3 +423,19 @@ body::before {
   .beat--hold { height: auto; }
   .beat--hold .beat--split { grid-template-columns: 1fr; }
 }
+
+/* K / H / N toggles under the MPC scene */
+.knobs { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin-top: 14px; }
+.knob { display: flex; align-items: center; gap: 6px; }
+.knob__name { margin-right: 6px; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.knob button {
+  min-width: 34px; padding: 5px 8px; cursor: pointer;
+  font-family: var(--mono); font-size: 12px; color: var(--body);
+  background: transparent; border: 1px solid var(--line);
+  transition: color 0.2s, background 0.2s, border-color 0.2s;
+}
+.knob button:hover { color: var(--ink); border-color: rgba(var(--tint), 0.6); }
+.knob button.is-on { color: var(--bg); background: rgb(var(--tint)); border-color: rgb(var(--tint)); }
+.knobs__budget { margin: 0 0 0 auto; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.knobs__budget b { color: var(--ink); font-weight: 700; font-size: 13px; }
+#world-models .beat--scrub { height: 200vh; }
