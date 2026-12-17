@@ -18,7 +18,7 @@
   // ---------- tiny physics: point agents with drag ----------
   const DT = 0.1;
   const NOMINAL_DRAG = 4;
-  const SHIFTED_DRAG = 9;
+  const SHIFTED_DRAG = 8;
   const WALL = 0.94;
 
   function makeBody(x, y, accel = 4) {
@@ -206,22 +206,14 @@
     ctx.fillRect(x - 4, y - 4, 8, 8);
   }
 
-  // ======== Scenes 1 and 3: predict where the agent will be ========
-  // mode "train": the ensemble learns, its guesses tighten as you scroll.
-  // mode "shift": drag goes up; the frozen ensemble overshoots and a residual head fixes it.
-  function scenePredict(section, mode) {
+  // ======== Scene 1: the ensemble learns to predict the next state ========
+  function sceneTrain(section) {
     const canvas = section.querySelector("canvas");
     const ctx = setupCanvas(canvas);
     const tint = tintOf(section);
     const arena = makeArena(925, 280, 215);
     const toPx = arena.toPx;
-    const training = mode === "train";
-
-    const members = training
-      ? makeEnsemble([2, 4, 4, 2], 140, 420, 230, 54, 11)
-      : makeEnsemble([2, 4, 4, 2], 140, 400, 190, 46, 10);
-    const residual = training ? null : makeNet([2, 3, 2], 210, 330, 425, 34, 8);
-    const PLUS = { x: 520, y: 300 };
+    const members = makeEnsemble([2, 4, 4, 1], 140, 420, 220, 54, 11);
 
     const evader = makeBody(0, 0);
     const pursuers = [makeBody(-0.8, -0.8, 2.2), makeBody(0.8, -0.8, 2.6), makeBody(0.8, 0.8, 3)];
@@ -233,53 +225,31 @@
 
     const CYCLE = 1.1;
     const LOOK = 6; // steps ahead the model predicts
+    const FLIGHT = 0.35;
     let cycleTime = CYCLE;
     let snapshot = null;
     let truth = null;
     let guesses = [];
 
-    function realDrag() {
-      if (training) {
-        return NOMINAL_DRAG;
-      }
-      return lerp(NOMINAL_DRAG, SHIFTED_DRAG, smooth(clamp((progress - 0.18) / 0.12, 0, 1)));
-    }
-
-    // How much the residual head has learned (shift scene only).
-    function learned() {
-      return smooth(clamp((progress - 0.45) / 0.45, 0, 1));
-    }
-
-    function future(drag) {
-      const b = copyBody(evader);
-      for (let i = 0; i < LOOK; i++) {
-        step(b, action, drag, DT);
-      }
-      return b;
+    // How far off the guesses are: large before training, small after.
+    function errorNow() {
+      return lerp(0.42, 0.025, smooth(clamp(progress / 0.9, 0, 1)));
     }
 
     function startCycle() {
       // Wander, turning away from the walls.
       heading += (Math.random() - 0.5) * 1.6;
-      const toCentre = Math.atan2(-evader.y, -evader.x);
       if (Math.hypot(evader.x, evader.y) > 0.55) {
-        heading = lerp(heading, toCentre, 0.6);
+        heading = lerp(heading, Math.atan2(-evader.y, -evader.x), 0.6);
       }
       action = [Math.cos(heading) * 0.95, Math.sin(heading) * 0.95];
       snapshot = copyBody(evader);
-      truth = future(realDrag());
-      const dirs = randomDirs(5);
-      if (training) {
-        const err = lerp(0.42, 0.025, smooth(clamp(progress / 0.9, 0, 1)));
-        guesses = dirs.map(([dx, dy]) => ({ x: truth.x + dx * err, y: truth.y + dy * err }));
-      } else {
-        const stale = future(NOMINAL_DRAG);
-        const k = learned();
-        guesses = dirs.map(([dx, dy]) => ({
-          x: lerp(stale.x, truth.x, k) + dx * 0.03,
-          y: lerp(stale.y, truth.y, k) + dy * 0.03,
-        }));
+      truth = copyBody(evader);
+      for (let i = 0; i < LOOK; i++) {
+        step(truth, action, NOMINAL_DRAG, DT);
       }
+      const err = errorNow();
+      guesses = randomDirs(5).map(([dx, dy]) => ({ x: truth.x + dx * err, y: truth.y + dy * err }));
       cycleTime = 0;
     }
 
@@ -289,19 +259,14 @@
       for (const m of members) {
         fadeNet(m, dt);
       }
-      if (residual) {
-        fadeNet(residual, dt);
-      }
-
       cycleTime += dt;
       if (cycleTime >= CYCLE) {
         startCycle();
       }
-      // The agent acts in real time; LOOK steps take LOOK * DT seconds.
       if (cycleTime <= LOOK * DT) {
-        step(evader, action, realDrag(), dt);
+        step(evader, action, NOMINAL_DRAG, dt);
       } else {
-        step(evader, [0, 0], realDrag(), dt);
+        step(evader, [0, 0], NOMINAL_DRAG, dt);
       }
       for (const p of pursuers) {
         step(p, towards(p, evader), NOMINAL_DRAG, dt);
@@ -316,69 +281,16 @@
       if (trail.length > 40) {
         trail.shift();
       }
-
       // The transition reaches the network: weights update.
-      const arrive = LOOK * DT + 0.35;
+      const arrive = LOOK * DT + FLIGHT;
       if (cycleTime - dt < arrive && cycleTime >= arrive) {
-        if (training) {
-          for (const m of members) {
-            flashNet(m, 1, 0.35 * (1 - progress) + 0.05);
-          }
-        } else if (progress > 0.45) {
-          flashNet(residual, 1, 0.3);
+        for (const m of members) {
+          flashNet(m, 1, 0.35 * (1 - progress) + 0.05);
         }
-      }
-    }
-
-    function drawGuesses() {
-      if (!snapshot) {
-        return;
-      }
-      const from = toPx(snapshot);
-      const revealed = cycleTime >= LOOK * DT;
-      for (const g of guesses) {
-        const at = toPx(g);
-        ctx.strokeStyle = `rgba(${tint},0.22)`;
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(from[0], from[1]);
-        ctx.lineTo(at[0], at[1]);
-        ctx.stroke();
-        ctx.save();
-        ctx.setLineDash([3, 3]);
-        ctx.strokeStyle = `rgba(${tint},0.9)`;
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.arc(at[0], at[1], 7, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-      }
-      if (revealed) {
-        const at = toPx(truth);
-        ctx.strokeStyle = `rgba(${tint},0.75)`;
-        ctx.lineWidth = 1.2;
-        for (const g of guesses) {
-          const gp = toPx(g);
-          ctx.beginPath();
-          ctx.moveTo(gp[0], gp[1]);
-          ctx.lineTo(at[0], at[1]);
-          ctx.stroke();
-        }
-        ctx.strokeStyle = `rgb(${INK})`;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(at[0] - 6, at[1] - 6);
-        ctx.lineTo(at[0] + 6, at[1] + 6);
-        ctx.moveTo(at[0] + 6, at[1] - 6);
-        ctx.lineTo(at[0] - 6, at[1] + 6);
-        ctx.stroke();
       }
     }
 
     function guessCentre() {
-      if (!guesses.length) {
-        return [arena.cx, arena.cy];
-      }
       let x = 0;
       let y = 0;
       for (const g of guesses) {
@@ -389,95 +301,64 @@
       return [x, y];
     }
 
-    function drawDataset() {
-      // Every cell is a stored transition; the grid fills as training goes on.
-      const cols = 40;
-      const rows = 5;
-      const filled = Math.floor(progress * cols * rows);
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-          const n = c * rows + r;
-          const lit = n < filled;
-          ctx.fillStyle = lit ? `rgba(${INK},${n > filled - 6 ? 0.9 : 0.35})` : `rgba(${INK},0.06)`;
-          ctx.fillRect(110 + c * 8, 420 + r * 8, 6, 6);
-        }
+    function drawGuesses() {
+      const from = toPx(snapshot);
+      for (const g of guesses) {
+        const at = toPx(g);
+        ctx.strokeStyle = `rgba(${tint},0.22)`;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(from[0], from[1]);
+        ctx.lineTo(at[0], at[1]);
+        ctx.stroke();
+        ring(ctx, at, 7, `rgba(${tint},0.9)`);
       }
-      label(ctx, "transitions (state, action, next state)", 110, 486, 0.4);
+      if (cycleTime >= LOOK * DT) {
+        const at = toPx(truth);
+        ctx.strokeStyle = `rgba(${tint},0.75)`;
+        ctx.lineWidth = 1.2;
+        for (const g of guesses) {
+          const gp = toPx(g);
+          ctx.beginPath();
+          ctx.moveTo(gp[0], gp[1]);
+          ctx.lineTo(at[0], at[1]);
+          ctx.stroke();
+        }
+        cross(ctx, at);
+      }
+    }
+
+    // A meter of how far the guesses land from the truth; it shrinks as training goes on.
+    function drawErrorMeter() {
+      const x0 = 110;
+      const x1 = 430;
+      const y = 440;
+      const frac = (errorNow() - 0.02) / 0.4;
+      label(ctx, "prediction error", x0, y - 16, 0.5);
+      ctx.fillStyle = `rgba(${INK},0.08)`;
+      ctx.fillRect(x0, y, x1 - x0, 8);
+      ctx.fillStyle = `rgb(${tint})`;
+      ctx.fillRect(x0, y, (x1 - x0) * clamp(frac, 0.02, 1), 8);
+      label(ctx, "training \u2192", x1, y + 30, 0.35, "right");
     }
 
     function render() {
       ctx.clearRect(0, 0, W, 560);
-      const arrive = LOOK * DT + 0.35;
-      const flying = snapshot && cycleTime > LOOK * DT && cycleTime < arrive;
-      const outputs = members[0].layers[members[0].layers.length - 1];
+      const output = members[0].layers[members[0].layers.length - 1][0];
       const inputs = members[0].layers[0];
-
-      if (training) {
-        wire(ctx, [outputs[0].x + 14, (outputs[0].y + outputs[1].y) / 2], guessCentre(), clock, 0.35, tint, -40);
-        drawEnsemble(ctx, members, clock, { glow: 1, colour: tint, forward: true });
-        label(ctx, "world model \u00b7 ensemble of 5", 60, 70, 0.5);
-        label(ctx, "state", inputs[0].x - 20, inputs[0].y + 4, 0.45, "right");
-        label(ctx, "action", inputs[1].x - 20, inputs[1].y + 4, 0.45, "right");
-        label(ctx, "next", outputs[0].x + 34, outputs[0].y + 4, 0.45);
-        label(ctx, "state", outputs[1].x + 34, outputs[1].y + 4, 0.45);
-        drawDataset();
-        if (flying) {
-          const k = (cycleTime - LOOK * DT) / 0.35;
-          packet(ctx, toPx(truth), [inputs[1].x - 14, inputs[1].y + 40], k, tint);
-        }
-      } else {
-        const k = learned();
-        const rOut = residual.layers[residual.layers.length - 1];
-        const rIn = residual.layers[0];
-        for (const node of outputs) {
-          wire(ctx, [node.x + 12, node.y], [PLUS.x - 16, PLUS.y], clock, 0.3);
-        }
-        for (const node of rOut) {
-          wire(ctx, [node.x + 10, node.y], [PLUS.x - 16, PLUS.y], clock, 0.08 + 0.7 * k, tint);
-        }
-        wire(ctx, [PLUS.x + 16, PLUS.y], guessCentre(), clock, 0.45, INK, -30);
-        drawEnsemble(ctx, members, clock, { glow: 0.5, colour: INK, forward: true, frozen: true });
-        label(ctx, "world model \u00b7 frozen", 60, 70, 0.5);
-
-        const on = clamp((progress - 0.38) / 0.1, 0, 1);
-        if (on > 0.02) {
-          ctx.save();
-          ctx.shadowColor = `rgba(${tint},${0.8 * on})`;
-          ctx.shadowBlur = 22 * on;
-          drawNet(ctx, residual, clock, { glow: on, colour: tint, forward: true });
-          ctx.restore();
-        }
-        drawNet(ctx, residual, clock, { glow: Math.max(on, 0.1), colour: tint, forward: on > 0.05 });
-        ctx.save();
-        ctx.setLineDash([3, 5]);
-        ctx.strokeStyle = `rgba(${tint},${0.12 + 0.7 * on})`;
-        ctx.strokeRect(170, 370, 200, 110);
-        ctx.restore();
-        label(ctx, "residual head", 170, 500, 0.3 + 0.6 * on);
-
-        ctx.fillStyle = "#0c0c0c";
-        ctx.strokeStyle = `rgba(${INK},0.7)`;
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.arc(PLUS.x, PLUS.y, 16, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = `rgb(${INK})`;
-        ctx.font = '18px "Space Mono", monospace';
-        ctx.textAlign = "center";
-        ctx.fillText("+", PLUS.x, PLUS.y + 6);
-
-        if (flying && progress > 0.45) {
-          const kk = (cycleTime - LOOK * DT) / 0.35;
-          packet(ctx, toPx(truth), [rIn[0].x - 12, rIn[0].y + 18], kk, tint);
-        }
+      wire(ctx, [output.x + 14, output.y], guessCentre(), clock, 0.35, tint, -40);
+      drawEnsemble(ctx, members, clock, { glow: 1, colour: tint, forward: true });
+      label(ctx, "world model \u00b7 ensemble of 5", 110, 362, 0.5);
+      label(ctx, "state", inputs[0].x - 20, inputs[0].y + 4, 0.45, "right");
+      label(ctx, "action", inputs[1].x - 20, inputs[1].y + 4, 0.45, "right");
+      label(ctx, "next state", output.x, output.y + 32, 0.45, "center");
+      drawErrorMeter();
+      const flying = cycleTime > LOOK * DT && cycleTime < LOOK * DT + FLIGHT;
+      if (flying) {
+        packet(ctx, toPx(truth), [inputs[1].x - 14, inputs[1].y + 40], (cycleTime - LOOK * DT) / FLIGHT, tint);
       }
 
-      const shifted = training ? 0 : smooth(clamp((progress - 0.18) / 0.12, 0, 1));
-      arena.draw(ctx, shifted, tint);
-      if (shifted > 0.05) {
-        label(ctx, "the world changes: drag \u00d72", arena.cx - arena.half, arena.cy - arena.half - 18, 0.8 * shifted);
-      }
+      arena.draw(ctx, 0, tint);
       drawTrail(ctx, trail, toPx);
       for (const p of pursuers) {
         drawPursuer(ctx, toPx(p));
@@ -490,6 +371,279 @@
     return { update, render, canvas };
   }
 
+  function ring(ctx, at, r, colour) {
+    ctx.save();
+    ctx.setLineDash([3, 3]);
+    ctx.strokeStyle = colour;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.arc(at[0], at[1], r, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function cross(ctx, at) {
+    ctx.strokeStyle = `rgb(${INK})`;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(at[0] - 6, at[1] - 6);
+    ctx.lineTo(at[0] + 6, at[1] + 6);
+    ctx.moveTo(at[0] + 6, at[1] - 6);
+    ctx.lineTo(at[0] - 6, at[1] + 6);
+    ctx.stroke();
+  }
+
+  // ======== Scene 3: the world changes; a residual head fixes the model ========
+  // Each try, the agent uses the model to decide how long to push so it stops on the target.
+  // After drag goes up, the frozen model's plan falls short, until the residual head has learned
+  // the correction.
+  function sceneShift(section) {
+    const canvas = section.querySelector("canvas");
+    const ctx = setupCanvas(canvas);
+    const tint = tintOf(section);
+    const arena = makeArena(925, 280, 215);
+    const toPx = arena.toPx;
+    const members = makeEnsemble([2, 4, 4, 1], 140, 400, 170, 46, 10);
+    const residual = makeNet([2, 3, 1], 210, 330, 440, 34, 8);
+    const PLUS = { x: 520, y: 300 };
+    const SUB = 0.05;
+    const PLAN_TIME = 0.6;
+    const HOLD = 1.3;
+    const FLIGHT = 0.4;
+
+    let progress = 0;
+    let clock = 0;
+    let episode = null;
+
+    const shifted = () => smooth(clamp((progress - 0.18) / 0.12, 0, 1));
+    const learned = () => smooth(clamp((progress - 0.45) / 0.4, 0, 1));
+    const realDrag = () => lerp(NOMINAL_DRAG, SHIFTED_DRAG, shifted());
+    // The residual head closes the gap between the frozen model and the real world.
+    const modelDrag = () => lerp(NOMINAL_DRAG, realDrag(), learned());
+
+    function rollout(start, dir, pushSteps, drag) {
+      const b = makeBody(start.x, start.y);
+      const pts = [{ x: b.x, y: b.y }];
+      for (let i = 0; i < pushSteps; i++) {
+        step(b, dir, drag, SUB);
+        pts.push({ x: b.x, y: b.y });
+      }
+      for (let i = 0; i < 40 && Math.hypot(b.vx, b.vy) > 0.02; i++) {
+        step(b, [0, 0], drag, SUB);
+        pts.push({ x: b.x, y: b.y });
+      }
+      return pts;
+    }
+
+    function newEpisode() {
+      const start = { x: -0.62, y: (Math.random() - 0.5) * 0.9 };
+      const a = (Math.random() - 0.5) * 0.8;
+      const target = {
+        x: clamp(start.x + Math.cos(a) * 1.15, -0.8, 0.8),
+        y: clamp(start.y + Math.sin(a) * 1.15, -0.8, 0.8),
+      };
+      const dir = towards(start, target);
+      const dist = Math.hypot(target.x - start.x, target.y - start.y);
+      // Pick the push length the model says lands on the target.
+      const md = modelDrag();
+      let best = 1;
+      let bestErr = Infinity;
+      for (let n = 1; n < 80; n++) {
+        const pts = rollout(start, dir, n, md);
+        const end = pts[pts.length - 1];
+        const err = Math.abs(Math.hypot(end.x - start.x, end.y - start.y) - dist);
+        if (err < bestErr) {
+          bestErr = err;
+          best = n;
+        }
+      }
+      episode = {
+        start,
+        target,
+        predicted: rollout(start, dir, best, md),
+        real: rollout(start, dir, best, realDrag()),
+        time: 0,
+        learning: progress > 0.45,
+      };
+    }
+
+    function moveTime() {
+      return (episode.real.length - 1) * SUB;
+    }
+
+    function update(dt) {
+      progress = scrollProgress(section);
+      clock += dt;
+      for (const m of members) {
+        fadeNet(m, dt);
+      }
+      fadeNet(residual, dt);
+      if (!episode) {
+        newEpisode();
+      }
+      episode.time += dt;
+      const landed = PLAN_TIME + moveTime();
+      if (episode.learning && episode.time - dt < landed + FLIGHT && episode.time >= landed + FLIGHT) {
+        flashNet(residual, 1, 0.3);
+      }
+      if (episode.time > landed + HOLD) {
+        newEpisode();
+      }
+    }
+
+    function path(points, upTo) {
+      ctx.beginPath();
+      for (let i = 0; i <= upTo; i++) {
+        const p = toPx(points[i]);
+        if (i === 0) {
+          ctx.moveTo(p[0], p[1]);
+        } else {
+          ctx.lineTo(p[0], p[1]);
+        }
+      }
+      ctx.stroke();
+    }
+
+    function drawTarget(at) {
+      ctx.strokeStyle = `rgb(${INK})`;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(at[0] - 9, at[1] - 9, 18, 18);
+      ctx.beginPath();
+      ctx.moveTo(at[0] - 15, at[1]);
+      ctx.lineTo(at[0] + 15, at[1]);
+      ctx.moveTo(at[0], at[1] - 15);
+      ctx.lineTo(at[0], at[1] + 15);
+      ctx.stroke();
+      label(ctx, "target", at[0], at[1] - 22, 0.6, "center");
+    }
+
+    function drawEpisode() {
+      const e = episode;
+      const target = toPx(e.target);
+      drawTarget(target);
+      const start = toPx(e.start);
+      ctx.strokeStyle = `rgba(${INK},0.5)`;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(start[0], start[1], 5, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // The model's plan: where it thinks the push ends.
+      const drawn = clamp(e.time / PLAN_TIME, 0, 1);
+      ctx.save();
+      ctx.setLineDash([5, 5]);
+      ctx.strokeStyle = `rgba(${tint},0.9)`;
+      ctx.lineWidth = 1.5;
+      path(e.predicted, Math.floor(drawn * (e.predicted.length - 1)));
+      ctx.restore();
+      if (drawn >= 1) {
+        ring(ctx, toPx(e.predicted[e.predicted.length - 1]), 10, `rgba(${tint},0.9)`);
+      }
+
+      // What really happens.
+      const moving = clamp((e.time - PLAN_TIME) / SUB, 0, e.real.length - 1);
+      const idx = Math.floor(moving);
+      if (e.time > PLAN_TIME) {
+        ctx.strokeStyle = `rgb(${INK})`;
+        ctx.lineWidth = 2.2;
+        path(e.real, idx);
+      }
+      const at = toPx(e.real[idx]);
+      drawEvader(ctx, at);
+
+      const landed = idx >= e.real.length - 1;
+      if (landed) {
+        const end = e.real[e.real.length - 1];
+        const miss = Math.hypot(end.x - e.target.x, end.y - e.target.y);
+        if (miss > 0.07) {
+          ctx.strokeStyle = `rgba(${tint},0.95)`;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(at[0], at[1]);
+          ctx.lineTo(target[0], target[1]);
+          ctx.stroke();
+          label(ctx, "falls short", (at[0] + target[0]) / 2, (at[1] + target[1]) / 2 + 26, 0.95, "center");
+        } else {
+          label(ctx, "on target", target[0], target[1] + 34, 0.9, "center");
+        }
+        if (e.learning && e.time < PLAN_TIME + moveTime() + FLIGHT) {
+          const rIn = residual.layers[0];
+          packet(ctx, at, [rIn[0].x - 12, rIn[0].y + 18], (e.time - PLAN_TIME - moveTime()) / FLIGHT, tint);
+        }
+      }
+    }
+
+    function render() {
+      ctx.clearRect(0, 0, W, 560);
+      const output = members[0].layers[members[0].layers.length - 1][0];
+      const rOut = residual.layers[residual.layers.length - 1][0];
+      const on = clamp((progress - 0.38) / 0.1, 0, 1);
+      const plan = episode.predicted[episode.predicted.length - 1];
+
+      wire(ctx, [output.x + 12, output.y], [PLUS.x - 16, PLUS.y], clock, 0.3);
+      wire(ctx, [rOut.x + 10, rOut.y], [PLUS.x - 16, PLUS.y], clock, 0.08 + 0.7 * on, tint);
+      wire(ctx, [PLUS.x + 16, PLUS.y], toPx(plan), clock, 0.4, tint, -30);
+      drawEnsemble(ctx, members, clock, { glow: 0.5, colour: INK, forward: true, frozen: true });
+      label(ctx, "world model \u00b7 frozen", 110, 300, 0.5);
+
+      if (on > 0.02) {
+        ctx.save();
+        ctx.shadowColor = `rgba(${tint},${0.8 * on})`;
+        ctx.shadowBlur = 22 * on;
+        drawNet(ctx, residual, clock, { glow: on, colour: tint, forward: true });
+        ctx.restore();
+      }
+      drawNet(ctx, residual, clock, { glow: Math.max(on, 0.1), colour: tint, forward: on > 0.05 });
+      ctx.save();
+      ctx.setLineDash([3, 5]);
+      ctx.strokeStyle = `rgba(${tint},${0.12 + 0.7 * on})`;
+      ctx.strokeRect(170, 385, 200, 110);
+      ctx.restore();
+      label(ctx, on > 0.5 ? "residual head \u00b7 learning" : "residual head", 170, 515, 0.3 + 0.6 * on);
+
+      ctx.fillStyle = "#0c0c0c";
+      ctx.strokeStyle = `rgba(${INK},0.7)`;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(PLUS.x, PLUS.y, 16, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = `rgb(${INK})`;
+      ctx.font = '18px "Space Mono", monospace';
+      ctx.textAlign = "center";
+      ctx.fillText("+", PLUS.x, PLUS.y + 6);
+
+      const s = shifted();
+      arena.draw(ctx, s, tint);
+      if (s > 0.05) {
+        label(ctx, "the world changes: drag \u00d72", arena.cx - arena.half, arena.cy - arena.half - 18, 0.8 * s);
+      }
+      drawEpisode();
+      // Legend.
+      const lx = arena.cx - arena.half;
+      const ly = arena.cy + arena.half + 30;
+      ctx.save();
+      ctx.setLineDash([5, 5]);
+      ctx.strokeStyle = `rgb(${tint})`;
+      ctx.beginPath();
+      ctx.moveTo(lx, ly - 4);
+      ctx.lineTo(lx + 24, ly - 4);
+      ctx.stroke();
+      ctx.restore();
+      label(ctx, "model's plan", lx + 32, ly, 0.55);
+      ctx.strokeStyle = `rgb(${INK})`;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(lx + 170, ly - 4);
+      ctx.lineTo(lx + 194, ly - 4);
+      ctx.stroke();
+      label(ctx, "what really happens", lx + 202, ly, 0.55);
+    }
+
+    newEpisode();
+    return { update, render, canvas };
+  }
+
   // ======== Scene 2: imagining trajectories with MPC (CEM) ========
   function sceneMPC(section) {
     const canvas = section.querySelector("canvas");
@@ -497,7 +651,7 @@
     const tint = tintOf(section);
     const arena = makeArena(890, 280, 230);
     const toPx = arena.toPx;
-    const wm = makeEnsemble([2, 4, 4, 2], 140, 380, 170, 40, 9);
+    const wm = makeEnsemble([2, 4, 4, 1], 140, 380, 170, 40, 9);
     const knobs = { K: 32, H: 12, N: 3 };
 
     let evader;
@@ -743,9 +897,8 @@
     function render() {
       ctx.clearRect(0, 0, W, 560);
       const outputs = wm[0].layers[wm[0].layers.length - 1];
-      wire(ctx, [outputs[0].x + 12, (outputs[0].y + outputs[1].y) / 2], toPx(evader), clock, phase === "plan" ? 0.45 : 0.12, tint, -30);
+      wire(ctx, [outputs[0].x + 12, outputs[0].y], toPx(evader), clock, phase === "plan" ? 0.45 : 0.12, tint, -30);
       drawEnsemble(ctx, wm, clock, { glow: 0.7, colour: tint, forward: phase === "plan" });
-      label(ctx, "world model \u00b7 imagines", 60, 70, 0.5);
       drawDistribution();
 
       arena.draw(ctx, 0, tint);
@@ -794,8 +947,6 @@
   const DEPTHS = [4, 6, 8, 10, 12, 14, 16, 24, 32];
   const CURVES = [
     { name: "healthy model", best: 12, strong: true, ys: [-28.53, -16.46, -12.74, -11.69, -10.18, -13.09, -14.48, -19.18, -26.25] },
-    { name: "drag \u00d71.5", best: 8, ys: [-27.97, -16.77, -12.9, -14.71, -14.11, -17.62, -19.83, -25.8, -32.73] },
-    { name: "drag \u00d72", best: 8, ys: [-25.28, -18.17, -17.28, -17.25, -19.42, -22.47, -25.81, -34.67, -44.43] },
     { name: "drag \u00d72.5", best: 6, strong: true, ys: [-26.08, -19.52, -20.81, -21.45, -25.65, -29.38, -33.63, -44.43, -52.46] },
   ];
 
@@ -835,7 +986,8 @@
       }
       return pts;
     }
-    const real = roll(0, 1, NOMINAL_DRAG);
+    // Reality has drag x2.5; the model still imagines the old world.
+    const real = roll(0, 1, NOMINAL_DRAG * 2.5);
     const imagined = [
       roll(0.05, 1.06, NOMINAL_DRAG * 0.95),
       roll(-0.04, 0.95, NOMINAL_DRAG * 1.05),
@@ -947,6 +1099,9 @@
       ctx.moveTo(tip[0], tip[1]);
       ctx.lineTo(mx, my);
       ctx.stroke();
+      if (Math.hypot(mx - tip[0], my - tip[1]) > 30) {
+        label(ctx, "error", (tip[0] + mx) / 2 + 10, (tip[1] + my) / 2, 0.9);
+      }
       ctx.fillStyle = `rgb(${INK})`;
       ctx.beginPath();
       ctx.arc(tip[0], tip[1], 5, 0, Math.PI * 2);
@@ -965,16 +1120,16 @@
       ctx.moveTo(P.x0, 505);
       ctx.lineTo(P.x0 + 24, 505);
       ctx.stroke();
-      label(ctx, "real", P.x0 + 32, 509, 0.55);
+      label(ctx, "real \u00b7 drag \u00d72.5", P.x0 + 32, 509, 0.55);
       ctx.save();
       ctx.setLineDash([5, 5]);
       ctx.strokeStyle = `rgb(${tint})`;
       ctx.beginPath();
-      ctx.moveTo(P.x0 + 100, 505);
-      ctx.lineTo(P.x0 + 124, 505);
+      ctx.moveTo(P.x0 + 220, 505);
+      ctx.lineTo(P.x0 + 244, 505);
       ctx.stroke();
       ctx.restore();
-      label(ctx, "imagined", P.x0 + 132, 509, 0.55);
+      label(ctx, "imagined by the model", P.x0 + 252, 509, 0.55);
     }
 
     function drawCurve(h) {
@@ -1034,7 +1189,7 @@
         }
       }
       label(ctx, "healthy model", px(32) - 4, py(CURVES[0].ys[8]) - 12, 0.7, "right");
-      label(ctx, "drag \u00d72.5", px(32) - 4, py(CURVES[3].ys[8]) + 22, 0.8, "right");
+      label(ctx, "drag \u00d72.5", px(32) - 4, py(CURVES[1].ys[8]) + 22, 0.8, "right");
       // Cursor at the current depth.
       ctx.save();
       ctx.setLineDash([3, 4]);
@@ -1073,13 +1228,13 @@
   const scenes = [];
   const pick = (name) => document.querySelector(`[data-scene="${name}"]`);
   if (pick("wm-train")) {
-    scenes.push(scenePredict(pick("wm-train"), "train"));
+    scenes.push(sceneTrain(pick("wm-train")));
   }
   if (pick("wm-mpc")) {
     scenes.push(sceneMPC(pick("wm-mpc")));
   }
   if (pick("wm-shift")) {
-    scenes.push(scenePredict(pick("wm-shift"), "shift"));
+    scenes.push(sceneShift(pick("wm-shift")));
   }
   if (pick("wm-depth")) {
     scenes.push(sceneDepth(pick("wm-depth")));
