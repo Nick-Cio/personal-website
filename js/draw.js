@@ -2,10 +2,16 @@
 // Exposed as window.SiteDraw; each project script pulls what it needs.
 
 (() => {
+  // Older iPhones (iOS < 16) have no roundRect; fall back to a plain rectangle path.
+  if (!CanvasRenderingContext2D.prototype.roundRect) {
+    CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) {
+      this.rect(x, y, w, h);
+    };
+  }
+
   const W = 1200;
   const H = 560;
   const INK = "237,237,237";
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // ---------- shared helpers ----------
   const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
@@ -160,11 +166,10 @@
     function frame(now) {
       const dt = Math.min((now - last) / 1000, 0.05);
       last = now;
-      if (!reduceMotion) {
-        for (const scene of visible) {
-          scene.update(dt);
-          scene.render();
-        }
+      // Scenes run even with Reduce Motion on: they are the content, not decoration.
+      for (const scene of visible) {
+        scene.update(dt);
+        scene.render();
       }
       requestAnimationFrame(frame);
     }

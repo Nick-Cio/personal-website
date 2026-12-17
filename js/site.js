@@ -195,7 +195,10 @@ const player = new IntersectionObserver(
       const video = entry.target;
       if (entry.isIntersecting) {
         video.preload = "auto";
-        video.play().catch(() => {});
+        // If the phone refuses to autoplay (e.g. Low Power Mode), offer a play button instead.
+        video.play().catch(() => {
+          video.controls = true;
+        });
       } else {
         video.pause();
       }

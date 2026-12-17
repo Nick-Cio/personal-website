@@ -204,8 +204,8 @@
     const dt = Math.min((now - last) / 1000, 0.05);
     last = now;
     if (visible) {
-      clock += reduceMotion ? 0 : dt;
-      const motion = reduceMotion ? 0 : dt;
+      clock += dt;
+      const motion = dt;
       cards.forEach((c, i) => {
         const want = hover === i || chosen === i || current === i ? 1 : 0;
         hot[i] += (want - hot[i]) * Math.min(1, dt * 5);
