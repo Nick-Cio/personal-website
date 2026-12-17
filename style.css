@@ -392,3 +392,8 @@ body::before {
   .project__head, .viz, .stat, .contact, .beat__label, .arch .step { opacity: 1; transform: none; transition: none; }
   .diagram .flow { animation: none; }
 }
+
+/* Quadruped scenes */
+.scene { display: block; width: 100%; aspect-ratio: 1200 / 560; border: 1px solid var(--line); background: rgba(0, 0, 0, 0.25); }
+.beat--scrub { height: 230vh; margin-bottom: 0; }
+.scrub__stick { top: 14vh; }

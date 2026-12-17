@@ -10,7 +10,7 @@
   <meta property="og:title" content="Nick Ciordas">
   <meta property="og:image" content="assets/nick.jpg">
   <link rel="preload" href="assets/fonts/archivo-black-latin-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=q1">
+  <link rel="stylesheet" href="style.css?v=q2">
 </head>
 <body>
   <!-- Film grain over the whole page. -->
@@ -117,138 +117,19 @@
         <p class="project__when">Winter &ndash;<br>Spring 2026</p>
       </header>
 
-      <!-- Beat 1: how RL works -->
-      <div class="beat beat--split">
-        <figure class="viz">
-          <svg class="diagram rl-loop" viewBox="0 0 420 300" role="img"
-               aria-label="Reinforcement learning loop: the policy picks an action, the simulator returns the new state and a reward">
-            <rect class="box" x="130" y="22" width="160" height="62" rx="2"/>
-            <text class="label" x="210" y="50">POLICY</text>
-            <text class="sub" x="210" y="68">neural network</text>
-
-            <rect class="box" x="130" y="216" width="160" height="62" rx="2"/>
-            <text class="label" x="210" y="244">SIMULATOR</text>
-            <text class="sub" x="210" y="262">MuJoCo MJX</text>
-
-            <path class="flow" d="M290 53 C 380 53, 380 247, 290 247"/>
-            <path class="flow" d="M130 247 C 40 247, 40 53, 130 53"/>
-            <polygon class="head" points="290,247 302,241 302,253"/>
-            <polygon class="head" points="130,53 118,47 118,59"/>
-            <text class="edge" x="392" y="154">action</text>
-            <text class="edge" x="28" y="146">state</text>
-            <text class="edge accent" x="28" y="164">+ reward</text>
-          </svg>
-          <figcaption>Trial and error: actions that walk well get rewarded.</figcaption>
-        </figure>
-        <figure class="viz">
-          <video class="clip" src="assets/quadruped/parallel-training.mp4" poster="assets/quadruped/parallel-training.jpg"
-                 muted loop playsinline preload="none"></video>
-          <figcaption>Thousands of robots practise in parallel in simulation.</figcaption>
-        </figure>
-      </div>
-
-      <!-- Beat 2: learning to walk, driven by scroll -->
-      <div class="beat beat--scrub" data-scrub="walk">
+      <!-- Scene 1: a small network learns to walk; each fall updates its weights. -->
+      <div class="beat beat--scrub" data-scene="walk">
         <div class="scrub__stick">
           <p class="beat__label"><span>01</span>Learning to walk</p>
-          <div class="beat--split">
-            <figure class="viz viz--dark">
-              <canvas class="walker" width="640" height="360" aria-label="A simulated quadruped that falls at first and walks better as training goes on"></canvas>
-              <figcaption class="walker__stage">Step 0 &middot; falls over</figcaption>
-            </figure>
-            <figure class="viz">
-              <svg class="diagram curve" viewBox="0 0 420 260" role="img"
-                   aria-label="Training reward rises from about -6 to 23 over 32 million steps">
-                <line class="axis" x1="40" y1="220" x2="400" y2="220"/>
-                <line class="axis" x1="40" y1="20" x2="40" y2="220"/>
-                <text class="tick" x="40" y="242">0</text>
-                <text class="tick" x="400" y="242">32M steps</text>
-                <text class="tick rot" x="22" y="120">reward</text>
-                <path class="curve__ghost"/>
-                <path class="curve__line"/>
-                <line class="curve__cursor" y1="20" y2="220"/>
-                <circle class="curve__dot" r="5"/>
-              </svg>
-              <figcaption>Real training curve from one of my walking runs. Keep scrolling to train.</figcaption>
-            </figure>
-          </div>
+          <canvas class="scene" aria-label="A small neural network controls a robot dog. It keeps collapsing at first; each time, its weights update, until it walks."></canvas>
         </div>
       </div>
 
-      <!-- Beat 3: the problem -->
-      <div class="beat">
-        <p class="beat__label"><span>02</span>The problem: a ledge</p>
-        <div class="beat--split">
-          <figure class="viz">
-            <video class="clip" src="assets/quadruped/walker-falls.mp4" poster="assets/quadruped/walker-falls.jpg"
-                   muted loop playsinline preload="none"></video>
-            <figcaption>Walking isn't climbing: at a 10&nbsp;cm ledge it tips over.</figcaption>
-          </figure>
-          <div class="stat">
-            <p class="stat__big">0%</p>
-            <p class="stat__small">of 128 tries make it up when one policy<br>is trained from scratch (150M steps)</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Beat 4: the fix -->
-      <div class="beat">
-        <p class="beat__label"><span>03</span>The fix: a small residual network</p>
-        <figure class="viz viz--wide">
-          <svg class="diagram arch" viewBox="0 0 860 300" role="img"
-               aria-label="Architecture: a frozen walking policy plus a small residual network that only switches on near a ledge, using a height scan">
-            <!-- walker path -->
-            <g class="step s1">
-              <rect class="box" x="20" y="40" width="150" height="56"/>
-              <text class="label" x="95" y="66">BODY STATE</text>
-              <text class="sub" x="95" y="84">joints, velocity</text>
-              <line class="wire" x1="170" y1="68" x2="290" y2="68"/>
-              <rect class="box" x="290" y="34" width="190" height="68"/>
-              <text class="label" x="385" y="62">WALKING POLICY</text>
-              <text class="sub" x="385" y="82">frozen &#9679; never retrained</text>
-              <line class="wire" x1="480" y1="68" x2="660" y2="68"/>
-            </g>
-            <!-- residual path -->
-            <g class="step s2">
-              <rect class="box" x="20" y="196" width="150" height="56"/>
-              <text class="label" x="95" y="222">HEIGHT SCAN</text>
-              <text class="sub" x="95" y="240">11 &times; 11 "LiDAR" grid</text>
-              <line class="wire" x1="170" y1="224" x2="310" y2="224"/>
-              <rect class="box accent" x="310" y="200" width="150" height="48"/>
-              <text class="label" x="385" y="221">RESIDUAL NN</text>
-              <text class="sub" x="385" y="238">small, trainable</text>
-            </g>
-            <g class="step s3">
-              <line class="wire" x1="460" y1="224" x2="540" y2="224"/>
-              <circle class="node" cx="560" cy="224" r="18"/>
-              <text class="op" x="560" y="229">&times;</text>
-              <text class="sub left" x="540" y="268">gate: only near a ledge</text>
-              <path class="wire" d="M95 196 C 95 150, 560 150, 560 206"/>
-              <path class="wire" d="M578 224 C 660 224, 680 120, 680 86"/>
-            </g>
-            <g class="step s4">
-              <circle class="node" cx="680" cy="68" r="18"/>
-              <text class="op" x="680" y="74">+</text>
-              <line class="wire" x1="698" y1="68" x2="760" y2="68"/>
-              <text class="label left" x="766" y="64">JOINT</text>
-              <text class="label left" x="766" y="80">TARGETS</text>
-            </g>
-          </svg>
-          <figcaption>Keep the walker, add a small network that only switches on near a ledge.</figcaption>
-        </figure>
-      </div>
-
-      <!-- Beat 5: the result -->
-      <div class="beat beat--split">
-        <figure class="viz">
-          <video class="clip" src="assets/quadruped/residual-climbs.mp4" poster="assets/quadruped/residual-climbs.jpg"
-                 muted loop playsinline preload="none"></video>
-          <figcaption>With the residual, it walks up and over.</figcaption>
-        </figure>
-        <div class="stat">
-          <p class="stat__big">96%</p>
-          <p class="stat__small">of 128 tries make it up the ledge<br>after 250M+ training steps</p>
-          <p class="stat__vs"><span>0%</span> from scratch</p>
+      <!-- Scene 2: the frozen walker plus a residual network that switches on at a block. -->
+      <div class="beat beat--scrub" data-scene="climb">
+        <div class="scrub__stick">
+          <p class="beat__label"><span>02</span>Learning to climb</p>
+          <canvas class="scene" aria-label="The walking network is frozen. A smaller residual network lights up as the robot nears a block and helps it climb on."></canvas>
         </div>
       </div>
     </section>
@@ -272,7 +153,7 @@
       list.appendChild(copy);
     }
   </script>
-  <script src="js/site.js?v=q1" defer></script>
-  <script src="js/walker.js?v=q1" defer></script>
+  <script src="js/site.js?v=q2" defer></script>
+  <script src="js/quadruped.js?v=q2" defer></script>
 </body>
 </html>
