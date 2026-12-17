@@ -10,9 +10,9 @@
   <meta property="og:title" content="Nick Ciordas">
   <meta property="og:image" content="assets/nick.jpg">
   <link rel="preload" href="assets/fonts/archivo-black-latin-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=w4">
-  <link rel="stylesheet" href="css/fmcts.css?v=1">
-  <link rel="stylesheet" href="css/neural-ode.css?v=1">
+  <link rel="stylesheet" href="style.css?v=w5">
+  <link rel="stylesheet" href="css/fmcts.css?v=3">
+  <link rel="stylesheet" href="css/neural-ode.css?v=2">
   <link rel="stylesheet" href="css/daedalus-diver.css?v=1">
   <link rel="stylesheet" href="css/graph-slam.css?v=1">
   <link rel="stylesheet" href="css/gimbal.css?v=1">
@@ -99,7 +99,6 @@
 
   <!-- ===================== Timeline (right side) ===================== -->
   <aside class="timeline" aria-label="Projects timeline">
-    <div class="timeline__filters" role="group" aria-label="Filter projects"></div>
     <ol class="timeline__list"></ol>
   </aside>
 
@@ -219,11 +218,110 @@
 
     <!-- PROJECT SLOT: fmcts (source: ~/Desktop/Projects Centralized/FMCTS/).
          Empty until built: change class="project-stub" to class="project", remove hidden. -->
-    <section class="project-stub" id="fmcts" hidden></section>
+    <section class="project" id="fmcts"
+             data-tags="Robotics AI Research"
+             data-short="fMCTS" data-when="2026"
+             style="--tint: 206, 112, 108">
+
+      <header class="project__head">
+        <div>
+          <p class="project__kicker">Autonomous Robotics &amp; Control Lab &middot; RSS 2027 (under review)</p>
+          <h2 class="project__title">fMCTS: Cost-Amortized MCTS via Flow Matching</h2>
+          <p class="project__line">
+            Co-authored fMCTS, which distills MCTS into a learned flow so robots can plan in
+            real time without online tree search.
+          </p>
+        </div>
+        <p class="project__when">Fall 2026 &ndash; Present</p>
+      </header>
+
+      <!-- Scene 1: a real (tiny) MCTS picks L / F / R on a grid, drives a cell, searches again. -->
+      <div class="beat beat--scrub" data-scene="fm-tree" data-checkpoints='[[0, "Search"], [0.42, "Commit", "good"], [0.5, "Drive + re-search"], [0.95, "Goal", "good"]]'>
+        <div class="scrub__stick">
+          <p class="beat__label"><span>01</span>Planning by tree search</p>
+          <canvas class="scene" aria-label="A robot on a small grid can go left, forward or right. Monte Carlo tree search grows a tree of possible moves, commits to the most visited branch, drives one cell and searches again until it reaches the goal."></canvas>
+        </div>
+      </div>
+
+      <!-- Scene 2: plans take time; obstacles pop up closer until MCTS reacts too late. -->
+      <div class="beat beat--scrub" data-scene="fm-late" data-checkpoints='[[0, "Early warning"], [0.3, "Less warning"], [0.55, "MCTS too late", "bad"]]'>
+        <div class="scrub__stick">
+          <p class="beat__label"><span>02</span>Planning while driving</p>
+          <canvas class="scene" aria-label="A car drives while MCTS replans back to back. Obstacles appear closer and closer; each plan only knows what it saw when it started, so eventually the car reacts too late and crashes."></canvas>
+        </div>
+      </div>
+
+      <!-- Scene 3: a network learns MCTS's next step as a flow, then chains it. -->
+      <div class="beat beat--scrub" data-scene="fm-flow" data-checkpoints='[[0, "Learn 1 step"], [0.22, "Flow"], [0.4, "Chain ×6"], [0.86, "No tree", "good"]]'>
+        <div class="scrub__stick">
+          <p class="beat__label"><span>03</span>Learn one step, chain it</p>
+          <canvas class="scene" aria-label="A small network learns where MCTS goes next. Its flow carries a cloud of noisy starting points onto those next states, then repeats from each endpoint, giving many multi-step paths at once without a tree."></canvas>
+        </div>
+      </div>
+
+      <!-- Scene 4: flow particles split into modes around a box; above the real X-Maxx doing it. -->
+      <div class="beat beat--scrub" data-scene="fm-modes" data-checkpoints='[[0, "Follow ref"], [0.2, "Box seen", "bad"], [0.27, "Modes"], [0.35, "Rank · go", "good"], [0.8, "Back on ref", "good"]]'>
+        <div class="scrub__stick">
+          <p class="beat__label"><span>04</span>On the car</p>
+          <canvas class="scene fm-short" aria-label="The car's flow paths split into two groups around a box. The best group is ranked first and followed, and the car returns to its reference line."></canvas>
+          <figure class="fm-photo">
+            <img src="assets/fmcts/xmaxx-pass.jpg" alt="Long exposure of the X-Maxx robot car swerving around a wooden box in the lab." loading="lazy">
+            <figcaption>The real X-Maxx replanning around a box (from the paper).</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
 
     <!-- PROJECT SLOT: neural-ode (source: ~/Desktop/Projects Centralized/SURF Neural ODE - UW Brunton/).
          Empty until built: change class="project-stub" to class="project", remove hidden. -->
-    <section class="project-stub" id="neural-ode" hidden></section>
+    <section class="project" id="neural-ode"
+             data-tags="AI Research"
+             data-short="Neural ODEs" data-when="2026"
+             style="--tint: 172, 162, 206">
+
+      <header class="project__head">
+        <div>
+          <p class="project__kicker">AI Institute in Dynamic Systems &middot; University of Washington</p>
+          <h2 class="project__title">Physics-Informed Neural ODEs</h2>
+          <p class="project__line">
+            Awarded a SURF grant to learn nonlinear system dynamics directly from data with neural ODEs.
+          </p>
+        </div>
+        <p class="project__when">Summer 2026</p>
+      </header>
+
+      <!-- Scene 1: black box vs Lagrangian network on a chaotic double pendulum (real rollouts). -->
+      <div class="beat beat--scrub" data-scene="ode-lnn" data-checkpoints='[[0, "Same data, two models"], [0.2, "MLP leaks energy", "bad"], [0.55, "LNN conserves it", "good"]]'>
+        <div class="scrub__stick">
+          <p class="beat__label"><span>01</span>Physics built in</p>
+          <canvas class="scene" aria-label="Two networks learn a chaotic double pendulum. The plain MLP slowly loses energy; the Lagrangian network keeps it bounded."></canvas>
+        </div>
+      </div>
+
+      <!-- Scene 2: the Duffing oscillator and the real regime atlas, damping swept by scroll. -->
+      <div class="beat beat--scrub" data-scene="ode-atlas" data-checkpoints='[[0, "One oscillator"], [0.2, "Its regime atlas"], [0.42, "Head-on", "good"], [0.55, "Lower the damping"]]'>
+        <div class="scrub__stick">
+          <p class="beat__label"><span>02</span>Mapping chaos</p>
+          <canvas class="scene" aria-label="A forced Duffing oscillator, then a cube of 61 thousand simulated parameter points coloured by regime, viewed head-on while the damping is lowered."></canvas>
+        </div>
+      </div>
+
+      <!-- Scene 3: a neural ODE learns the Duffing vector field; phase portraits of three regimes. -->
+      <div class="beat beat--scrub" data-scene="ode-field" data-checkpoints='[[0, "Untrained field", "bad"], [0.3, "Training"], [0.6, "Learned the double well", "good"], [0.78, "Phase portraits"]]'>
+        <div class="scrub__stick">
+          <p class="beat__label"><span>03</span>Learning the vector field</p>
+          <canvas class="scene" aria-label="A neural ODE's vector field over position and velocity goes from scrambled to the true double-well flow, then phase portraits of three regimes."></canvas>
+        </div>
+      </div>
+
+      <!-- Scene 4: the cylinder wake through the Hopf bifurcation (real flow and growth rates). -->
+      <div class="beat beat--scrub" data-scene="ode-wake" data-checkpoints='[[0, "Steady wake"], [0.231, "Onset: Hopf bifurcation", "good"], [0.5, "Vortex shedding"]]'>
+        <div class="scrub__stick">
+          <p class="beat__label"><span>04</span>The cylinder wake</p>
+          <canvas class="scene" aria-label="Flow past a cylinder as the Reynolds number rises: the wake goes from steady to vortex shedding. The neural ODE's onset estimates sit on the true onset."></canvas>
+        </div>
+      </div>
+    </section>
 
     <!-- PROJECT SLOT: daedalus-diver (source: ~/Desktop/Projects Centralized/Daedalus Diver - PARSEC/).
          Empty until built: change class="project-stub" to class="project", remove hidden. -->
@@ -268,13 +366,13 @@
       list.appendChild(copy);
     }
   </script>
-  <script src="js/site.js?v=w2" defer></script>
+  <script src="js/site.js?v=w3" defer></script>
   <script src="js/draw.js?v=w2" defer></script>
   <script src="js/quadruped.js?v=w2" defer></script>
   <script src="js/worldmodel.js?v=w4" defer></script>
   <script src="js/scrubbar.js?v=2" defer></script>
-  <script src="js/fmcts.js?v=1" defer></script>
-  <script src="js/neural-ode.js?v=1" defer></script>
+  <script src="js/fmcts.js?v=3" defer></script>
+  <script src="js/neural-ode.js?v=7" defer></script>
   <script src="js/daedalus-diver.js?v=1" defer></script>
   <script src="js/graph-slam.js?v=1" defer></script>
   <script src="js/gimbal.js?v=1" defer></script>

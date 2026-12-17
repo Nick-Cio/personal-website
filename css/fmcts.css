@@ -1,1 +1,13 @@
-/* fmcts: styles for this project section only (scope them under #fmcts). */
+/* fMCTS project */
+#fmcts .beat--scrub { height: 220vh; }
+#fmcts [data-scene="fm-late"] { height: 300vh; }
+#fmcts .scene.fm-short { aspect-ratio: 1200 / 340; }
+#fmcts .fm-photo { margin: 14px 0 0; }
+#fmcts .fm-photo img {
+  display: block; width: 100%; aspect-ratio: 1708 / 450; object-fit: cover;
+  border: 1px solid var(--line); filter: grayscale(1) contrast(1.1) brightness(0.9);
+}
+#fmcts .fm-photo figcaption {
+  margin-top: 8px; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted);
+}
+#fmcts { --bad: 128, 128, 128; }

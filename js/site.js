@@ -1,13 +1,9 @@
-// Timeline, filters, scroll reveals and video playback for the projects section.
+// Timeline, scroll reveals and video playback for the projects section.
 
 (() => {
-const FILTERS = ["All", "Robotics", "AI", "Aerospace", "Hardware", "Software", "Research"];
-
 const projects = [...document.querySelectorAll(".project")];
 const timeline = document.querySelector(".timeline");
 const list = document.querySelector(".timeline__list");
-const filterBox = document.querySelector(".timeline__filters");
-let activeFilter = "All";
 
 // ---------- Timeline: one tick per project ----------
 const ticks = new Map();
@@ -17,50 +13,44 @@ for (const project of projects) {
   item.style.setProperty("--tint", getComputedStyle(project).getPropertyValue("--tint"));
   const link = document.createElement("a");
   link.href = "#" + project.id;
-  link.innerHTML = '<span class="tick__mark"></span><span class="tick__name"></span><span class="tick__when"></span>';
+  link.innerHTML = '<span class="tick__mark"></span><span class="tick__name"></span>';
   link.querySelector(".tick__name").textContent = project.dataset.short;
-  link.querySelector(".tick__when").textContent = project.dataset.when;
   item.appendChild(link);
   list.appendChild(item);
   ticks.set(project, item);
 }
 
-// ---------- Filters: only topics some project actually has ----------
-const usedTags = new Set(projects.flatMap((p) => p.dataset.tags.split(" ")));
-for (const name of FILTERS) {
-  if (name !== "All" && !usedTags.has(name)) {
-    continue;
-  }
-  const chip = document.createElement("button");
-  chip.type = "button";
-  chip.className = "chip";
-  chip.textContent = name;
-  chip.setAttribute("aria-pressed", String(name === activeFilter));
-  chip.addEventListener("click", () => applyFilter(name));
-  filterBox.appendChild(chip);
-}
 
-function applyFilter(name) {
-  // Clicking the active topic again goes back to all projects.
-  if (name === activeFilter) {
-    activeFilter = "All";
-  } else {
-    activeFilter = name;
+// ---------- A dot on the timeline's line marks where the reader is ----------
+// It sits on the current project's tick and slides toward the next one as that project
+// scrolls by.
+const dot = document.createElement("span");
+dot.className = "timeline__dot";
+list.appendChild(dot);
+function placeDot() {
+  const mid = window.innerHeight / 2;
+  let i = 0;
+  for (let k = 0; k < projects.length; k++) {
+    if (projects[k].getBoundingClientRect().top <= mid) {
+      i = k;
+    }
   }
-  for (const chip of filterBox.children) {
-    chip.setAttribute("aria-pressed", String(chip.textContent === activeFilter));
+  const box = projects[i].getBoundingClientRect();
+  const through = Math.min(1, Math.max(0, (mid - box.top) / box.height));
+  const centre = (k) => {
+    const el = ticks.get(projects[k]);
+    return el.offsetTop + el.offsetHeight / 2;
+  };
+  let y = centre(i);
+  if (i + 1 < projects.length) {
+    y += (centre(i + 1) - y) * through;
   }
-  for (const project of projects) {
-    const tags = project.dataset.tags.split(" ");
-    const show = activeFilter === "All" || tags.includes(activeFilter);
-    project.hidden = !show;
-    ticks.get(project).hidden = !show;
-  }
-  const first = projects.find((p) => !p.hidden);
-  if (first) {
-    first.scrollIntoView({ behavior: "smooth", block: "start" });
-  }
+  dot.style.transform = `translateY(${y}px)`;
+  dot.style.setProperty("--tint", getComputedStyle(projects[i]).getPropertyValue("--tint"));
 }
+window.addEventListener("scroll", placeDot, { passive: true });
+window.addEventListener("resize", placeDot);
+placeDot();
 
 // ---------- Show the timeline once the projects start ----------
 const projectsStart = document.querySelector("#projects");
