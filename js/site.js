@@ -58,9 +58,21 @@ new IntersectionObserver(
   ([entry]) => {
     const pastIntro = entry.isIntersecting || entry.boundingClientRect.top < 0;
     timeline.classList.toggle("is-visible", pastIntro);
+    // The page glow only appears once the projects start; the intro stays black.
+    document.documentElement.classList.toggle("in-projects", pastIntro);
   },
   { rootMargin: "0px 0px -40% 0px" }
 ).observe(projectsStart);
+
+// The page glow uses each tint pushed to the same colourfulness, so muted tints (steel blue,
+// sage) show at the top of the screen as clearly as the red one does.
+function glowOf(tint) {
+  const c = tint.split(",").map(Number);
+  const mean = (c[0] + c[1] + c[2]) / 3;
+  const spread = Math.max(...c.map((v) => Math.abs(v - mean))) || 1;
+  const k = 70 / spread;
+  return c.map((v) => Math.round(Math.min(255, Math.max(0, mean + (v - mean) * k)))).join(", ");
+}
 
 // ---------- Highlight the project on screen; tint the page with its colour ----------
 const spotter = new IntersectionObserver(
@@ -73,7 +85,7 @@ const spotter = new IntersectionObserver(
         tick.classList.toggle("is-active", project === entry.target);
       }
       const tint = getComputedStyle(entry.target).getPropertyValue("--tint");
-      document.documentElement.style.setProperty("--page-tint", tint);
+      document.documentElement.style.setProperty("--page-tint", glowOf(tint));
     }
   },
   { rootMargin: "-45% 0px -45% 0px" }

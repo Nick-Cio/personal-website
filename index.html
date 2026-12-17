@@ -10,7 +10,7 @@
   <meta property="og:title" content="Nick Ciordas">
   <meta property="og:image" content="assets/nick.jpg">
   <link rel="preload" href="assets/fonts/archivo-black-latin-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=w5">
+  <link rel="stylesheet" href="style.css?v=w8">
   <link rel="stylesheet" href="css/fmcts.css?v=3">
   <link rel="stylesheet" href="css/neural-ode.css?v=2">
   <link rel="stylesheet" href="css/daedalus-diver.css?v=1">
@@ -226,7 +226,7 @@
       <header class="project__head">
         <div>
           <p class="project__kicker">Autonomous Robotics &amp; Control Lab &middot; RSS 2027 (under review)</p>
-          <h2 class="project__title">fMCTS: Cost-Amortized MCTS via Flow Matching</h2>
+          <h2 class="project__title">fMCTS via Flow Matching</h2>
           <p class="project__line">
             Co-authored fMCTS, which distills MCTS into a learned flow so robots can plan in
             real time without online tree search.
@@ -244,7 +244,7 @@
       </div>
 
       <!-- Scene 2: plans take time; obstacles pop up closer until MCTS reacts too late. -->
-      <div class="beat beat--scrub" data-scene="fm-late" data-checkpoints='[[0, "Early warning"], [0.3, "Less warning"], [0.55, "MCTS too late", "bad"]]'>
+      <div class="beat beat--scrub" data-scene="fm-late" data-checkpoints='[[0, "Plenty of warning"], [0.55, "Reacts too late", "bad"]]'>
         <div class="scrub__stick">
           <p class="beat__label"><span>02</span>Planning while driving</p>
           <canvas class="scene" aria-label="A car drives while MCTS replans back to back. Obstacles appear closer and closer; each plan only knows what it saw when it started, so eventually the car reacts too late and crashes."></canvas>
@@ -260,7 +260,7 @@
       </div>
 
       <!-- Scene 4: flow particles split into modes around a box; above the real X-Maxx doing it. -->
-      <div class="beat beat--scrub" data-scene="fm-modes" data-checkpoints='[[0, "Follow ref"], [0.2, "Box seen", "bad"], [0.27, "Modes"], [0.35, "Rank · go", "good"], [0.8, "Back on ref", "good"]]'>
+      <div class="beat beat--scrub" data-scene="fm-modes" data-checkpoints='[[0, "Box ahead"], [0.35, "Best path", "good"], [0.8, "Back on line"]]'>
         <div class="scrub__stick">
           <p class="beat__label"><span>04</span>On the car</p>
           <canvas class="scene fm-short" aria-label="The car's flow paths split into two groups around a box. The best group is ranked first and followed, and the car returns to its reference line."></canvas>
@@ -366,12 +366,12 @@
       list.appendChild(copy);
     }
   </script>
-  <script src="js/site.js?v=w3" defer></script>
+  <script src="js/site.js?v=w5" defer></script>
   <script src="js/draw.js?v=w2" defer></script>
   <script src="js/quadruped.js?v=w2" defer></script>
   <script src="js/worldmodel.js?v=w4" defer></script>
   <script src="js/scrubbar.js?v=2" defer></script>
-  <script src="js/fmcts.js?v=3" defer></script>
+  <script src="js/fmcts.js?v=4" defer></script>
   <script src="js/neural-ode.js?v=7" defer></script>
   <script src="js/daedalus-diver.js?v=1" defer></script>
   <script src="js/graph-slam.js?v=1" defer></script>

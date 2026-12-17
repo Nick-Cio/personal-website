@@ -551,11 +551,10 @@
       { at: 0.55, text: "MCTS too late", bad: true },
     ];
     const CAR_SX = 230;
-    const ROAD_Y = 236;
-    const LANE = 60;
+    const ROAD_Y = 262;
+    const LANE = 74;
     const T_PLAN = 0.42;
     const SIDE_SPEED = 250;
-    const STRIP_Y = 412;
 
     const rand = mulberry32(7);
     let progress = 0;
@@ -607,6 +606,7 @@
         for (const o of obstacles) {
           if (o.seenT !== null && o.seenT <= cycle.t0 && o.actX === null && o.x > x) {
             o.actX = x;
+            o.actT = t;
             if (o.lane === Math.sign(targetY)) {
               targetY = -targetY;
             }
@@ -638,7 +638,7 @@
 
     const sx = (wx) => CAR_SX + (wx - x);
 
-    function drawRoad(d) {
+    function drawRoad(d, flash = 0) {
       ctx.strokeStyle = `rgba(${INK},0.35)`;
       ctx.lineWidth = 1.5;
       ctx.beginPath();
@@ -666,7 +666,8 @@
       ctx.fillRect(edge, ROAD_Y - 2 * LANE - 1, W - edge, 4 * LANE + 2);
       ctx.save();
       ctx.setLineDash([3, 5]);
-      ctx.strokeStyle = `rgba(${INK},0.5)`;
+      ctx.strokeStyle = flash > 0 ? `rgba(${tint},${0.5 + 0.5 * flash})` : `rgba(${INK},0.5)`;
+      ctx.lineWidth = 1 + 2 * flash;
       ctx.beginPath();
       ctx.moveTo(edge, ROAD_Y - 2 * LANE - 16);
       ctx.lineTo(edge, ROAD_Y + 2 * LANE);
@@ -704,115 +705,97 @@
     function render() {
       ctx.clearRect(0, 0, W, H);
       const d = warning(progress);
-      drawRoad(d);
-
-      // Obstacles: only drawn once seen.
+      // The sensor line lights up the moment it catches a box.
+      let lineFlash = 0;
       for (const o of obstacles) {
-        if (o.seenT === null || o.hit && crash <= 0) {
+        if (o.seenT !== null) {
+          lineFlash = Math.max(lineFlash, 1 - (t - o.seenT) / 0.7);
+        }
+      }
+      drawRoad(d, lineFlash);
+      const ROAD_BOT = ROAD_Y + 2 * LANE;
+
+      for (const o of obstacles) {
+        if (o.seenT === null || (o.hit && crash <= 0)) {
           continue;
         }
-        drawBox(sx(o.x), ROAD_Y + o.lane * LANE, 1);
-      }
-
-      // After MCTS falls behind: where an instant plan would have gone.
-      if (progress >= MARKS[2].at) {
-        for (const o of obstacles) {
-          if (o.seenX === null || o.x < x - 600) {
-            continue;
-          }
-          const y0 = ROAD_Y + o.lane * LANE;
-          const y1 = ROAD_Y - o.lane * LANE;
-          const run = 330 * (2 * LANE) / SIDE_SPEED;
-          ctx.save();
-          ctx.setLineDash([3, 5]);
-          ctx.strokeStyle = `rgba(${tint},0.75)`;
-          ctx.lineWidth = 1.5;
+        const px = sx(o.x);
+        const py = ROAD_Y + o.lane * LANE;
+        drawBox(px, py, 1);
+        const age = t - o.seenT;
+        if (age < 0.7) {
+          ctx.strokeStyle = `rgba(${tint},${1 - age / 0.7})`;
+          ctx.lineWidth = 2;
           ctx.beginPath();
-          ctx.moveTo(sx(o.seenX), y0);
-          ctx.bezierCurveTo(sx(o.seenX + run * 0.5), y0, sx(o.seenX + run * 0.5), y1, sx(o.seenX + run), y1);
-          ctx.lineTo(sx(o.x + 80), y1);
+          ctx.arc(px, py, 26 + 30 * age, 0, Math.PI * 2);
           ctx.stroke();
-          ctx.restore();
-          label(ctx, "if planned instantly", sx(o.seenX) + 4, y1 + (o.lane < 0 ? 36 : -26), 0.7);
         }
-      }
 
-      // The plan clock: each block is one MCTS replan, laid out where the car was.
-      label(ctx, "MCTS replans", 40, STRIP_Y - 12, 0.5);
-      const all = cycles.concat([{ x0: cycle.x0, x1: x, live: true }]);
-      for (const c of all) {
-        const a = sx(c.x0) + 1;
-        const b = sx(c.x1) - 1;
-        if (b < 0 || b <= a) {
-          continue;
-        }
-        ctx.strokeStyle = `rgba(${INK},${c.live ? 0.8 : 0.3})`;
-        ctx.lineWidth = 1;
-        ctx.strokeRect(a, STRIP_Y, b - a, 14);
-        if (c.live) {
-          ctx.fillStyle = `rgba(${INK},0.12)`;
-          ctx.fillRect(a, STRIP_Y, b - a, 14);
-        }
-      }
-      for (const o of obstacles) {
-        if (o.seenX === null) {
-          continue;
-        }
+        // Under the road: where the car was when it saw the box, and when it finally reacted.
         const a = sx(o.seenX);
-        const late = o.actX === null ? x : o.actX;
-        const b = sx(late);
-        const yb = STRIP_Y + 30;
+        const b = sx(o.actX === null ? x : o.actX);
+        const yb = ROAD_BOT + 18;
         if (o.hit) {
-          hatchRect(ctx, a, yb - 5, Math.max(b - a, 2), 10, INK, 0.8, 4);
+          hatchRect(ctx, a, yb - 4, Math.max(b - a, 2), 8, INK, 0.8, 4);
         } else {
-          ctx.fillStyle = `rgba(${tint},0.8)`;
+          ctx.fillStyle = `rgba(${tint},0.85)`;
           ctx.fillRect(a, yb - 2, Math.max(b - a, 2), 4);
         }
         ctx.strokeStyle = `rgba(${INK},0.8)`;
         ctx.lineWidth = 1.2;
         ctx.beginPath();
-        ctx.moveTo(a, STRIP_Y - 4);
-        ctx.lineTo(a, yb + 8);
+        ctx.moveTo(a, yb - 10);
+        ctx.lineTo(a, yb + 10);
         ctx.stroke();
-        label(ctx, "seen", a + 4, yb + 24, 0.6);
-        if (o.actX !== null && !o.hit) {
+        label(ctx, "seen", a, yb + 28, 0.7, "center");
+        if (o.actX !== null) {
           ctx.beginPath();
-          ctx.moveTo(b, STRIP_Y - 4);
-          ctx.lineTo(b, yb + 8);
+          ctx.moveTo(b, yb - 10);
+          ctx.lineTo(b, yb + 10);
           ctx.stroke();
-          label(ctx, "reacts", b + 4, yb + 24, 0.6);
+          label(ctx, o.hit ? "too late" : "reacts", b, yb + 28, 0.9, "center");
         }
-        // Mark the box's position on the strip so the gap reads against it.
-        ctx.strokeStyle = `rgba(${INK},0.35)`;
-        ctx.beginPath();
-        ctx.moveTo(sx(o.x), STRIP_Y - 4);
-        ctx.lineTo(sx(o.x), yb + 8);
-        ctx.stroke();
-        label(ctx, "box", sx(o.x) + 4, yb + 24, 0.35);
       }
 
-      // Car.
+      // Car, and what it is doing right now.
       const heading = clamp((targetY - y) / 140, -0.4, 0.4);
-      drawCar(CAR_SX, ROAD_Y + y, crash > 0 ? 0 : heading);
+      const cy = ROAD_Y + y;
+      let status = "";
+      let glow = 0;
+      for (const o of obstacles) {
+        if (o.seenT !== null && o.actX === null && !o.hit) {
+          status = "seen \u00b7 planning" + ".".repeat(1 + (Math.floor(t * 5) % 3));
+        }
+        if (o.actT !== undefined && !o.hit && t - o.actT < 0.8) {
+          glow = Math.max(glow, 1 - (t - o.actT) / 0.8);
+          status = "reacts";
+        }
+      }
+      if (glow > 0) {
+        ctx.save();
+        ctx.shadowColor = `rgba(${tint},${glow})`;
+        ctx.shadowBlur = 24 * glow;
+        ctx.strokeStyle = `rgba(${tint},${glow})`;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(CAR_SX - 30, cy - 22, 60, 44);
+        ctx.restore();
+      }
+      drawCar(CAR_SX, cy, crash > 0 ? 0 : heading);
+      if (crash > 0) {
+        status = "too late";
+      }
+      if (status) {
+        label(ctx, status, CAR_SX - 24, cy - 32, status === "reacts" ? 1 : 0.75);
+      }
 
-      // Crash burst.
       if (crashAt && t - crashAt.t < 1.1) {
         const k = (t - crashAt.t) / 1.1;
-        const cx = sx(crashAt.x);
-        const cy = ROAD_Y + crashAt.y;
         ctx.strokeStyle = `rgba(${INK},${0.9 * (1 - k)})`;
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.arc(cx, cy, 24 + 40 * k, 0, Math.PI * 2);
+        ctx.arc(sx(crashAt.x), ROAD_Y + crashAt.y, 24 + 40 * k, 0, Math.PI * 2);
         ctx.stroke();
-        label(ctx, "\u2715 crash", cx, cy - 46 - 10 * k, 0.95 * (1 - k * 0.6), "center");
       }
-
-      // Is the planner thinking?
-      const dots = ".".repeat(1 + (Math.floor(t * 5) % 3));
-      label(ctx, "thinking" + dots, CAR_SX - 24, ROAD_Y + y - 26, 0.6);
-
-      drawBar(ctx, progress, MARKS, tint);
     }
 
     return { update, render, canvas };
