@@ -416,3 +416,10 @@ body::before {
 .beat > .beat--split .clip { aspect-ratio: 16 / 10; object-fit: cover; height: auto; }
 .beat > .beat--split { align-items: start; }
 .beat--scrub + .beat:not(.beat--scrub) { margin-top: clamp(56px, 10vh, 110px); }
+.beat--hold { height: 170vh; }
+.beat--hold .beat--split { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(20px, 3vw, 40px); align-items: start; }
+.beat--hold .clip { aspect-ratio: 16 / 10; object-fit: cover; }
+@media (max-width: 760px) {
+  .beat--hold { height: auto; }
+  .beat--hold .beat--split { grid-template-columns: 1fr; }
+}
