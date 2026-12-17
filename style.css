@@ -187,3 +187,26 @@ figcaption {
 @media (prefers-reduced-motion: reduce) {
   .reveal, .marquee ul { animation: none; }
 }
+
+/* Desktop: the whole intro fits in one screen, with no scrolling. Sizes follow the
+   window height so short laptop screens still show everything. */
+@media (min-width: 761px) {
+  html, body { height: 100%; overflow: hidden; }
+  body { min-height: 0; height: 100svh; }
+  .bar { padding-top: clamp(12px, 2.4vh, 22px); padding-bottom: clamp(10px, 2vh, 18px); }
+  .hero { min-height: 0; padding-top: clamp(16px, 4vh, 56px); padding-bottom: clamp(14px, 3vh, 40px); }
+  .hero__photo { width: fit-content; max-width: 100%; justify-self: center; }
+  .frame img { width: auto; max-width: 100%; height: clamp(220px, 56svh, 620px); }
+  .kicker { margin-bottom: clamp(8px, 1.8vh, 18px); }
+  .name { font-size: clamp(40px, min(6.6vw, 10.5vh), 96px); margin-bottom: clamp(12px, 2.8vh, 30px); }
+  .intro p { font-size: clamp(12px, min(1vw, 2.05vh), 15.5px); line-height: 1.6; margin-bottom: clamp(8px, 1.6vh, 16px); }
+  .links { margin-top: clamp(12px, 2.4vh, 28px); }
+  .links a { padding: clamp(6px, 1.2vh, 10px) 14px; }
+  .affil { padding-top: clamp(10px, 1.8vh, 18px); padding-bottom: clamp(12px, 2.6vh, 36px); }
+  .affil__label { margin-bottom: clamp(6px, 1.2vh, 14px); }
+  .marquee img { height: clamp(22px, 4vh, 38px); }
+  .marquee img.big { height: clamp(34px, 6vh, 60px); }
+  .marquee img.tall { height: clamp(26px, 4.6vh, 44px); }
+  .marquee img.short { height: clamp(16px, 2.8vh, 26px); }
+  .wordmark__big { font-size: clamp(22px, 4vh, 38px); }
+}
