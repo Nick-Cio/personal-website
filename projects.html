@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0a0a">
+  <title>Projects · Nick Ciordas</title>
+  <meta name="description" content="Projects by Nick Ciordas: robotics, AI and aerospace hardware and software.">
+  <link rel="preload" href="assets/fonts/archivo-black-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css?v=p1">
+</head>
+<body class="page-projects">
+  <svg class="grain" aria-hidden="true">
+    <filter id="noise">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+    <rect width="100%" height="100%" filter="url(#noise)"/>
+  </svg>
+
+  <header class="bar reveal">
+    <a class="bar__name" href="./">N. Ciordas</a>
+    <nav class="bar__nav" aria-label="Site">
+      <a href="./">About</a>
+      <a href="projects.html" aria-current="page">Projects</a>
+    </nav>
+  </header>
+
+  <main class="projects">
+    <h1 class="projects__title reveal">Projects<span class="dot">.</span></h1>
+
+    <div class="filters reveal" role="group" aria-label="Filter projects">
+      <button type="button" class="chip" data-all aria-pressed="true">All</button>
+      <span class="filters__sep" aria-hidden="true"></span>
+      <div class="filters__group" data-group="type"></div>
+      <span class="filters__sep" aria-hidden="true"></span>
+      <div class="filters__group" data-group="area"></div>
+      <span class="filters__count" aria-live="polite"></span>
+    </div>
+
+    <ul class="grid reveal"></ul>
+    <p class="empty" hidden>No projects match those filters.</p>
+  </main>
+
+  <script type="module">
+    import { TYPES, AREAS, PROJECTS } from "./projects.js?v=p1";
+
+    const selected = { type: new Set(), area: new Set() };
+    const grid = document.querySelector(".grid");
+    const count = document.querySelector(".filters__count");
+    const empty = document.querySelector(".empty");
+    const allButton = document.querySelector("[data-all]");
+
+    // One button per tag, in its group.
+    function addChips(groupName, tags) {
+      const holder = document.querySelector(`[data-group="${groupName}"]`);
+      for (const tag of tags) {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "chip";
+        chip.textContent = tag;
+        chip.setAttribute("aria-pressed", "false");
+        chip.addEventListener("click", () => {
+          if (selected[groupName].has(tag)) {
+            selected[groupName].delete(tag);
+          } else {
+            selected[groupName].add(tag);
+          }
+          chip.setAttribute("aria-pressed", String(selected[groupName].has(tag)));
+          render();
+        });
+        holder.appendChild(chip);
+      }
+    }
+    addChips("type", TYPES);
+    addChips("area", AREAS);
+
+    allButton.addEventListener("click", () => {
+      selected.type.clear();
+      selected.area.clear();
+      for (const chip of document.querySelectorAll(".filters__group .chip")) {
+        chip.setAttribute("aria-pressed", "false");
+      }
+      render();
+    });
+
+    // A project shows if it has at least one selected tag from every group that has a selection.
+    function matches(project, groupName) {
+      const wanted = selected[groupName];
+      if (wanted.size === 0) {
+        return true;
+      }
+      for (const tag of project.tags) {
+        if (wanted.has(tag)) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function card(project) {
+      const item = document.createElement("li");
+      item.className = "card";
+      item.innerHTML = `
+        <div class="card__img"><img loading="lazy" alt=""></div>
+        <div class="card__body">
+          <p class="card__meta"><span></span><span></span></p>
+          <h2 class="card__title"></h2>
+          <p class="card__blurb"></p>
+          <p class="card__tags"></p>
+        </div>`;
+      item.querySelector("img").src = project.image;
+      const meta = item.querySelectorAll(".card__meta span");
+      meta[0].textContent = project.where;
+      meta[1].textContent = project.year;
+      item.querySelector(".card__title").textContent = project.title;
+      item.querySelector(".card__blurb").textContent = project.blurb;
+      item.querySelector(".card__tags").textContent = project.tags.join("  /  ");
+      return item;
+    }
+
+    function render() {
+      const shown = PROJECTS.filter((p) => matches(p, "type") && matches(p, "area"));
+      grid.replaceChildren(...shown.map(card));
+      const nothingSelected = selected.type.size === 0 && selected.area.size === 0;
+      allButton.setAttribute("aria-pressed", String(nothingSelected));
+      count.textContent = `${shown.length} / ${PROJECTS.length}`;
+      empty.hidden = shown.length > 0;
+    }
+    render();
+  </script>
+</body>
+</html>

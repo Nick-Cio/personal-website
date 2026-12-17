@@ -10,9 +10,9 @@
   <meta property="og:title" content="Nick Ciordas">
   <meta property="og:image" content="assets/nick.jpg">
   <link rel="preload" href="assets/fonts/archivo-black-latin-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=k1">
+  <link rel="stylesheet" href="style.css?v=p1">
 </head>
-<body>
+<body class="page-home">
   <!-- Film grain over the whole page. -->
   <svg class="grain" aria-hidden="true">
     <filter id="noise">
@@ -23,8 +23,11 @@
   </svg>
 
   <header class="bar reveal">
-    <span class="bar__name">N. Ciordas</span>
-    <span class="bar__coords">34.1377&deg; N &nbsp;/&nbsp; 118.1253&deg; W &nbsp;&middot;&nbsp; Pasadena, CA</span>
+    <a class="bar__name" href="./">N. Ciordas</a>
+    <nav class="bar__nav" aria-label="Site">
+      <a href="./" aria-current="page">About</a>
+      <a href="projects.html">Projects</a>
+    </nav>
   </header>
 
   <main class="hero">
@@ -58,6 +61,7 @@
       </div>
 
       <nav class="links reveal" aria-label="Links">
+        <a class="primary" href="projects.html">Projects <span>&rarr;</span></a>
         <a href="https://github.com/Nick-Cio" target="_blank" rel="noopener">GitHub <span>&#8599;</span></a>
         <a href="https://www.linkedin.com/in/nicholas-ciordas-2058b12b4/" target="_blank" rel="noopener">LinkedIn <span>&#8599;</span></a>
         <a href="mailto:nicholas.ciordas@gmail.com">Email <span>&#8599;</span></a>
