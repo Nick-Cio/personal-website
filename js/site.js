@@ -28,6 +28,14 @@ const dot = document.createElement("span");
 dot.className = "timeline__dot";
 list.appendChild(dot);
 function placeDot() {
+  const shown = projects.filter((p) => !p.hidden);
+  dot.hidden = shown.length === 0;
+  if (dot.hidden) {
+    return;
+  }
+  placeDotOn(shown);
+}
+function placeDotOn(projects) {
   const mid = window.innerHeight / 2;
   let i = 0;
   for (let k = 0; k < projects.length; k++) {
@@ -52,12 +60,82 @@ window.addEventListener("scroll", placeDot, { passive: true });
 window.addEventListener("resize", placeDot);
 placeDot();
 
+// ---------- Tracks: the reader picks ML Research or Hardware ----------
+// Only the chosen track's projects (data-track on each section) show, on the page and on the
+// timeline. js/tracks.js draws the chooser and sends "track:choose".
+const TRACK_NAMES = { ml: "ML Research", hardware: "Hardware" };
+let track = null;
+let pastIntro = false;
+const projectsBox = document.querySelector("#projects");
+const soon = document.querySelector(".track-soon");
+const endLabel = document.querySelector("[data-end-label]");
+const switchLink = document.querySelector("[data-switch]");
+const timelineHead = document.createElement("p");
+timelineHead.className = "timeline__head";
+timeline.prepend(timelineHead);
+
+function otherTrack(name) {
+  if (name === "ml") {
+    return "hardware";
+  }
+  return "ml";
+}
+
+function setTrack(name, scrollTo) {
+  track = name;
+  document.documentElement.dataset.track = name;
+  for (const project of projects) {
+    const on = project.dataset.track === name;
+    project.hidden = !on;
+    ticks.get(project).hidden = !on;
+  }
+  const shown = projects.filter((p) => !p.hidden);
+  soon.hidden = shown.length > 0;
+  soon.querySelector("[data-track-name]").textContent = TRACK_NAMES[name];
+  if (shown.length) {
+    endLabel.textContent = `End of the ${TRACK_NAMES[name]} track`;
+  } else {
+    endLabel.textContent = "Nothing on this track yet";
+  }
+  switchLink.innerHTML = `Switch to ${TRACK_NAMES[otherTrack(name)]} <i>&rarr;</i>`;
+  timelineHead.innerHTML = `<span>${TRACK_NAMES[name]}</span><a href="#tracks">Switch</a>`;
+  timeline.classList.toggle("is-visible", pastIntro);
+  placeDot();
+  document.dispatchEvent(new CustomEvent("track:set", { detail: name }));
+  if (scrollTo) {
+    scrollTo.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+
+document.addEventListener("track:choose", (e) => setTrack(e.detail, projectsBox));
+switchLink.addEventListener("click", (e) => {
+  if (track === null) {
+    return; // no track yet: the link just goes up to the chooser
+  }
+  e.preventDefault();
+  setTrack(otherTrack(track), projectsBox);
+});
+
+// Until a track is chosen, no project shows.
+for (const project of projects) {
+  project.hidden = true;
+  ticks.get(project).hidden = true;
+}
+// A link straight to #ml, #hardware or a project opens that track.
+const hash = decodeURIComponent(location.hash.slice(1));
+const linked = projects.find((p) => p.id === hash);
+if (TRACK_NAMES[hash]) {
+  setTrack(hash, projectsBox);
+} else if (linked) {
+  setTrack(linked.dataset.track, linked);
+}
+
 // ---------- Show the timeline once the projects start ----------
 const projectsStart = document.querySelector("#projects");
 new IntersectionObserver(
   ([entry]) => {
-    const pastIntro = entry.isIntersecting || entry.boundingClientRect.top < 0;
-    timeline.classList.toggle("is-visible", pastIntro);
+    pastIntro = entry.isIntersecting || entry.boundingClientRect.top < 0;
+    timeline.classList.toggle("is-visible", pastIntro && track !== null);
     // The page glow only appears once the projects start; the intro stays black.
     document.documentElement.classList.toggle("in-projects", pastIntro);
   },

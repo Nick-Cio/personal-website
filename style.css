@@ -337,10 +337,16 @@ body::before {
 .stat__vs { margin: 18px 0 0; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
 .stat__vs span { color: var(--ink); }
 
-.contact { padding: clamp(80px, 18vh, 180px) 0 clamp(60px, 12vh, 120px); border-top: 1px solid var(--line); }
+.contact { padding: clamp(50px, 10vh, 100px) 0 clamp(50px, 10vh, 100px); border-top: 1px solid var(--line); }
 .contact__line {
-  margin: 0 0 24px; font-family: var(--display); font-size: clamp(28px, 3.6vw, 48px); text-transform: uppercase; line-height: 1;
+  margin: 0 0 18px; font-family: var(--display); font-size: clamp(18px, 2vw, 26px); text-transform: uppercase; line-height: 1;
 }
+.contact__email {
+  display: inline-block; font-size: clamp(13px, 1.2vw, 16px); letter-spacing: 0.08em; color: var(--ink);
+  text-decoration: none; border-bottom: 1px solid rgba(237, 237, 237, 0.35); padding-bottom: 4px; transition: border-color 0.25s;
+}
+.contact__email span { color: var(--muted); margin-left: 6px; }
+.contact__email:hover { border-color: var(--ink); }
 
 /* ===================== Timeline ===================== */
 .timeline {
@@ -470,4 +476,81 @@ body::before {
   .scrub__stick { position: sticky; top: 10vh; }
   .beat--scrub.beat--hold { height: auto; }
   .beat--hold .scrub__stick { position: static; }
+}
+
+/* ===================== Track chooser ===================== */
+/* Until a track is picked no project shows (js/site.js). The class stops a flash on load. */
+.js:not([data-track]) .project,
+.js:not([data-track]) .track-end,
+.js:not([data-track]) .contact { display: none; }
+
+.tracks {
+  position: relative; z-index: 1; box-sizing: border-box;
+  width: min(100%, var(--max)); margin: 0 auto; padding: clamp(18px, 3.5vh, 40px) var(--pad) clamp(48px, 9vh, 100px);
+}
+.tracks__head { position: relative; text-align: center; margin-bottom: clamp(28px, 5vh, 52px); }
+.tracks__kicker {
+  margin: 0; font-family: var(--mono); font-weight: 400; font-size: clamp(13px, 1.2vw, 16px);
+  letter-spacing: 0.28em; text-transform: uppercase; color: var(--muted);
+}
+.tracks__cards { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(20px, 4vw, 64px); }
+
+.track {
+  position: relative; display: flex; flex-direction: column; gap: 10px; text-align: left;
+  padding: 22px 22px 20px; cursor: pointer; font: inherit; color: var(--muted);
+  background: rgba(237, 237, 237, 0.015); border: 1px solid var(--line);
+  transition: opacity 0.35s, transform 0.35s, border-color 0.35s, background 0.35s, color 0.35s;
+  --accent: rgba(237, 237, 237, 0.35);
+}
+.track .corner { transition: border-color 0.35s, width 0.35s, height 0.35s; }
+.track__num { font-size: 10.5px; letter-spacing: 0.22em; text-transform: uppercase; }
+.track__viz { display: block; width: 100%; aspect-ratio: 2 / 1; max-height: 40vh; object-fit: contain; }
+.track__name {
+  font-family: var(--display); font-size: clamp(24px, 2.8vw, 40px); line-height: 1; text-transform: uppercase; color: var(--ink);
+}
+.track__list { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; min-height: 1.4em; }
+.track__go { margin-top: 6px; font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink); }
+.track__go i { display: inline-block; font-style: normal; transition: transform 0.35s; }
+
+.tracks__cards:hover .track:not(:hover) { opacity: 0.45; }
+.track:hover, .track:focus-visible, .track[aria-pressed="true"] {
+  transform: translateY(-4px); border-color: rgba(237, 237, 237, 0.35); background: rgba(237, 237, 237, 0.035); color: var(--ink);
+  --accent: var(--ink); outline: none;
+}
+.track:hover .corner, .track:focus-visible .corner { width: 26px; height: 26px; }
+.track:hover .track__go i, .track:focus-visible .track__go i { transform: translateX(8px); }
+.track.is-launch { animation: track-launch 0.65s ease-out; }
+@keyframes track-launch {
+  0% { box-shadow: 0 0 0 0 rgba(237, 237, 237, 0); }
+  40% { box-shadow: 0 0 0 2px rgba(237, 237, 237, 0.7), 0 0 60px rgba(237, 237, 237, 0.25); }
+  100% { box-shadow: 0 0 0 0 rgba(237, 237, 237, 0); }
+}
+
+/* Timeline head: which track you are on, and a way back to the chooser. */
+.timeline__head {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+  margin: 0 0 14px; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink);
+}
+.timeline__head a { color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--line); }
+.timeline__head a:hover { color: var(--ink); }
+
+/* Empty track and end of a track. */
+.track-soon { padding: clamp(80px, 16vh, 160px) 0; border-top: 1px solid var(--line); }
+.track-soon__kicker { margin: 0 0 10px; font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); }
+.track-soon__line { margin: 0; font-family: var(--display); font-size: clamp(26px, 3.4vw, 46px); text-transform: uppercase; }
+.track-end {
+  display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap;
+  padding: clamp(40px, 8vh, 80px) 0; border-top: 1px solid var(--line);
+}
+.track-end__label { margin: 0; font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); }
+.track-end__switch {
+  font-size: 13px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink); text-decoration: none;
+  border: 1px solid rgba(237, 237, 237, 0.35); padding: 12px 18px; transition: background 0.3s, color 0.3s;
+}
+.track-end__switch i { font-style: normal; }
+.track-end__switch:hover { background: var(--ink); color: var(--bg); }
+
+@media (max-width: 760px) {
+  .tracks__cards { grid-template-columns: 1fr; }
+  .tracks__head { margin-bottom: 28px; }
 }

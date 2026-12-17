@@ -1,0 +1,116 @@
+/* Hardware track: beats shared by every hardware project (adapted from agent B's section).
+   A hardware project is a normal <section class="project" data-track="hardware"> with:
+   1. .hw-wall    a drifting wall of sketches, CAD, notes and test photos (pinned)
+   2. .hw-reveal  the finished hardware, parts called out one by one (pinned)
+   3. .hw-clips   real video clips (the quadruped's .beat--hold pattern)
+   js/hardware.js drives 1 and 2 from scroll (it sets --start and --p). */
+
+/* ---------- 1. the wall ---------- */
+.hw-wall { height: 300vh; margin-bottom: 0; --start: 0; }
+.hw-wall__stick { position: sticky; top: 0; height: 100vh; overflow: hidden; padding-top: 12vh; box-sizing: border-box; }
+.hw-wall .beat__label { position: relative; z-index: 2; opacity: 1; transform: none; }
+.hw-wall__ghost {
+  position: absolute; left: 50%; top: 56%; margin: 0; white-space: nowrap; pointer-events: none;
+  transform: translate(-50%, -50%);
+  font-family: var(--display); text-transform: uppercase; line-height: 1;
+  font-size: clamp(110px, 20vw, 320px);
+  color: transparent; -webkit-text-stroke: 1.5px rgba(var(--tint), 0.22);
+}
+.hw-wall__rows {
+  position: absolute; left: 0; right: 0; top: calc(12vh + 46px); bottom: 2vh;
+  opacity: var(--start);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+}
+.hw-row {
+  position: absolute; left: 0; display: flex; align-items: center; gap: 22px;
+  height: 25vh; will-change: transform;
+}
+.hw-row:nth-child(1) { top: 0; }
+.hw-row:nth-child(2) { top: 27vh; }
+.hw-row:nth-child(3) { top: 54vh; }
+
+.hw-card {
+  position: relative; flex: none; margin: 0 0 0 var(--ov, 0px);
+  height: var(--h, 20vh);
+  transform: translateY(var(--dy, 0)) rotate(var(--r, 0deg));
+  border: 1px solid rgba(237, 237, 237, 0.16); border-radius: 4px; overflow: hidden;
+  background: #101010; box-shadow: 0 22px 44px rgba(0, 0, 0, 0.7);
+}
+.hw-card:first-child { margin-left: 0; }
+.hw-card--l { --h: 24vh; }
+.hw-card--m { --h: 19vh; }
+.hw-card--s { --h: 15vh; }
+.hw-card img { display: block; height: 100%; width: auto; filter: grayscale(1) contrast(1.1) brightness(0.9); }
+.hw-card figcaption {
+  position: absolute; left: 8px; bottom: 8px; padding: 3px 7px;
+  font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase;
+  color: rgba(237, 237, 237, 0.8); background: rgba(10, 10, 10, 0.8);
+}
+
+/* ---------- 2. the hardware ---------- */
+.hw-reveal { height: 230vh; margin-bottom: 0; --p: 0; }
+.hw-reveal__stick { position: sticky; top: 12vh; }
+.hw-reveal .beat__label { opacity: 1; transform: none; }
+.hw-reveal__body {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(200px, 280px);
+  align-items: center; gap: clamp(24px, 4vw, 56px);
+}
+.hw-photo {
+  /* Set --ar (width / height) on the figure; it fits the column and the screen. */
+  position: relative; margin: 0; justify-self: center;
+  aspect-ratio: var(--ar, 0.75); width: min(100%, calc(70vh * var(--ar, 0.75)));
+}
+.hw-photo img {
+  display: block; width: 100%; height: 100%; object-fit: cover; border: 1px solid var(--line);
+  filter: grayscale(1) contrast(1.08) brightness(calc(0.6 + 0.35 * min(1, var(--p) * 4)));
+}
+/* A callout: a glowing dot on the part, a leader line, a label off to one side. */
+.hw-callout { position: absolute; left: var(--x); top: var(--y); width: 0; height: 0; opacity: 0; transition: opacity 0.45s; }
+.hw-callout.is-on { opacity: 1; }
+.hw-callout::before {
+  content: ""; position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 50%;
+  background: rgb(var(--tint)); box-shadow: 0 0 14px rgba(var(--tint), 0.95);
+}
+.hw-callout::after { content: ""; position: absolute; top: 0; width: 46px; height: 1px; background: rgba(var(--tint), 0.9); }
+.hw-callout--r::after { left: 6px; }
+.hw-callout--l::after { right: 6px; }
+.hw-callout b {
+  position: absolute; top: -13px; font-weight: 400; white-space: nowrap;
+  font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink);
+  padding: 5px 9px; background: rgba(10, 10, 10, 0.88); border: 1px solid rgba(var(--tint), 0.7);
+}
+.hw-callout--r b { left: 52px; }
+.hw-callout--l b { right: 52px; }
+
+.hw-notes { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; }
+.hw-notes li {
+  padding-left: 14px; border-left: 1px solid var(--line);
+  font-size: 13px; line-height: 1.6; color: var(--muted);
+  opacity: 0.25; transition: opacity 0.45s, color 0.45s, border-color 0.45s;
+}
+.hw-notes li.is-on { opacity: 1; color: var(--ink); border-color: rgb(var(--tint)); }
+
+/* ---------- 3. clips ---------- */
+.hw-clips__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; width: min(100%, calc((100vh - 260px) / 2 * 4 / 3 * 2 + 20px)); }
+.hw-clips .clip { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border: 1px solid var(--line); }
+.hw-clips--tall .hw-clips__grid { grid-template-columns: repeat(4, 1fr); width: 100%; }
+.hw-clips--tall .clip { aspect-ratio: 3 / 4; max-height: calc(100vh - 300px); }
+.hw-clips figcaption { margin-top: 8px; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+
+/* ---------- small screens ---------- */
+@media (max-width: 760px) {
+  .hw-wall { height: 220vh; }
+  .hw-reveal { height: auto; margin-bottom: 60px; }
+  .hw-reveal__stick { position: static; }
+  .hw-reveal__body { grid-template-columns: 1fr; gap: 16px; }
+  .hw-notes li { opacity: 1; }
+  .hw-callout { opacity: 1; }
+  .hw-callout::after { width: 18px; }
+  .hw-callout--r b { left: 24px; }
+  .hw-callout--l b { right: 24px; }
+  .hw-callout b { font-size: 9px; padding: 3px 5px; top: -10px; }
+  .hw-photo--wide .hw-callout--r::after { left: auto; right: 6px; }
+  .hw-photo--wide .hw-callout--r b { left: auto; right: 24px; }
+  .hw-clips__grid, .hw-clips--tall .hw-clips__grid { width: 100%; grid-template-columns: 1fr 1fr; }
+}
