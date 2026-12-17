@@ -1,23 +1,20 @@
-@font-face { font-family: "Barlow Condensed"; font-weight: 800; font-display: swap;
-  src: url("assets/fonts/barlow-condensed-latin-800-normal.woff2") format("woff2"); }
-@font-face { font-family: "Hanken Grotesk"; font-weight: 400; font-display: swap;
-  src: url("assets/fonts/hanken-grotesk-latin-400-normal.woff2") format("woff2"); }
-@font-face { font-family: "Hanken Grotesk"; font-weight: 500; font-display: swap;
-  src: url("assets/fonts/hanken-grotesk-latin-500-normal.woff2") format("woff2"); }
-@font-face { font-family: "IBM Plex Mono"; font-weight: 400; font-display: swap;
-  src: url("assets/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); }
-@font-face { font-family: "IBM Plex Mono"; font-weight: 500; font-display: swap;
-  src: url("assets/fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Archivo Black"; font-weight: 400; font-display: swap;
+  src: url("assets/fonts/archivo-black-latin-400.woff2") format("woff2"); }
+@font-face { font-family: "Space Mono"; font-weight: 400; font-display: swap;
+  src: url("assets/fonts/space-mono-latin-400.woff2") format("woff2"); }
+@font-face { font-family: "Space Mono"; font-weight: 700; font-display: swap;
+  src: url("assets/fonts/space-mono-latin-700.woff2") format("woff2"); }
+
 
 :root {
-  --bg: #08090b;
-  --ink: #f2efe8;
-  --body: #c4c0b7;
-  --muted: #8d8980;
-  --line: rgba(242, 239, 232, 0.12);
-  --orange: #ff6c0c;
-  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
-  --display: "Barlow Condensed", Impact, sans-serif;
+  --bg: #0a0a0a;
+  --ink: #ededed;
+  --body: #b9b9b9;
+  --muted: #7d7d7d;
+  --line: rgba(237, 237, 237, 0.12);
+  --accent: #8a8a8a;
+  --mono: "Space Mono", ui-monospace, Menlo, monospace;
+  --display: "Archivo Black", "Arial Black", sans-serif;
   --pad: clamp(20px, 4vw, 56px);
   --max: 1200px;
 }
@@ -29,10 +26,10 @@ body {
   min-height: 100svh;
   display: flex;
   flex-direction: column;
-  font-family: "Hanken Grotesk", system-ui, sans-serif;
+  font-family: var(--mono);
   -webkit-font-smoothing: antialiased;
   /* Faint dot grid, like engineering paper. */
-  background-image: radial-gradient(rgba(242, 239, 232, 0.05) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(237, 237, 237, 0.05) 1px, transparent 1px);
   background-size: 22px 22px;
 }
 
@@ -40,7 +37,7 @@ body {
 .grain {
   position: fixed; inset: 0; width: 100%; height: 100%;
   pointer-events: none; z-index: 50;
-  opacity: 0.11; mix-blend-mode: overlay;
+  opacity: 0.16; mix-blend-mode: overlay;
 }
 
 /* Top bar: name on the left, coordinates on the right. */
@@ -74,10 +71,10 @@ body {
   display: block; width: 100%; height: auto;
   aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 30%;
   /* A little less colour and a little more contrast, to sit in the dark page. */
-  filter: saturate(0.82) contrast(1.06) brightness(0.96);
+  filter: grayscale(1) contrast(1.18) brightness(0.92);
 }
 /* Crop marks at the four corners of the photo. */
-.corner { position: absolute; width: 16px; height: 16px; border: 0 solid var(--orange); }
+.corner { position: absolute; width: 16px; height: 16px; border: 0 solid var(--accent); }
 .corner.tl { top: 0; left: 0; border-top-width: 1.5px; border-left-width: 1.5px; }
 .corner.tr { top: 0; right: 0; border-top-width: 1.5px; border-right-width: 1.5px; }
 .corner.bl { bottom: 0; left: 0; border-bottom-width: 1.5px; border-left-width: 1.5px; }
@@ -94,23 +91,23 @@ figcaption {
   display: flex; align-items: center; gap: 12px;
   margin: 0 0 18px;
   font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.18em; text-transform: uppercase;
-  color: var(--orange);
+  color: var(--accent);
 }
-.dash { width: 28px; height: 1px; background: var(--orange); }
+.dash { width: 28px; height: 1px; background: var(--accent); }
 
 .name {
   margin: 0 0 30px;
-  font-family: var(--display); font-weight: 800;
-  font-size: clamp(64px, min(8.4vw, 13vh), 120px);
-  line-height: 0.86; letter-spacing: 0.005em; text-transform: uppercase;
+  font-family: var(--display); font-weight: 400;
+  font-size: clamp(52px, min(6.6vw, 11vh), 96px);
+  line-height: 0.92; letter-spacing: -0.01em; text-transform: uppercase;
 }
-.dot { color: var(--orange); }
+.dot { color: var(--accent); }
 
 .intro { max-width: 35em; }
 .intro p {
   margin: 0 0 16px;
-  font-size: clamp(15.5px, 1.12vw, 17px);
-  line-height: 1.65;
+  font-size: clamp(14px, 1vw, 15.5px);
+  line-height: 1.75;
   color: var(--body);
 }
 .intro em { font-style: normal; color: var(--ink); }
@@ -125,8 +122,8 @@ figcaption {
   transition: border-color 0.2s, color 0.2s, background 0.2s;
 }
 .links a span { color: var(--muted); transition: color 0.2s; }
-.links a:hover { color: var(--orange); border-color: var(--orange); background: rgba(255, 108, 12, 0.06); }
-.links a:hover span { color: var(--orange); }
+.links a:hover { color: var(--bg); border-color: var(--ink); background: var(--ink); }
+.links a:hover span { color: var(--bg); }
 
 /* Affiliations: logos slide past in a loop, faded out at both ends. */
 .affil {
@@ -161,7 +158,7 @@ figcaption {
 .marquee img.short { height: clamp(18px, 2vw, 26px); }
 
 .wordmark { gap: 10px; color: #fff; }
-.wordmark__big { font-family: var(--display); font-weight: 800; font-size: clamp(28px, 3vw, 38px); line-height: 1; letter-spacing: 0.04em; }
+.wordmark__big { font-family: var(--display); font-weight: 400; font-size: clamp(28px, 3vw, 38px); line-height: 1; letter-spacing: 0.04em; }
 .wordmark__small { font-family: var(--mono); font-size: 10px; line-height: 1.3; letter-spacing: 0.1em; text-transform: uppercase; }
 
 @keyframes slide { to { transform: translateX(calc(-50% - var(--gap) / 2)); } }
@@ -184,7 +181,7 @@ figcaption {
   .hero { grid-template-columns: minmax(0, 1fr); gap: 28px; padding-top: 28px; }
   .frame img { aspect-ratio: 1 / 1; }
   .hero__photo { max-width: 380px; }
-  .name { font-size: clamp(56px, 17vw, 88px); }
+  .name { font-size: clamp(44px, 13vw, 72px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
